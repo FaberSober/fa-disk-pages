@@ -1,8 +1,10 @@
 import { useContext } from 'react';
 import { SearchOutlined } from '@ant-design/icons';
 import { Button, Form, Input, Space } from 'antd';
-import { AuthDelBtn, BaseBizTable, BaseDrawer, BaseTableUtils, clearForm, CompactSystemList, type FaberTable, FaUtils, isTableEmptyValue, TableActionButton, TableEmptyValue, useDelete, useTableQueryParams } from '@fa/ui';
+import { AuthDelBtn, BaseBizTable, BaseDrawer, BaseTableUtils, clearForm, CompactSystemList, type FaberTable, FaUtils, isTableEmptyValue, TableActionButton, TableEmptyValue, TableTextCell, useDelete, useTableQueryParams } from '@fa/ui';
 import { SearchGrid } from '@features/fa-admin-pages/components';
+import FaIconPro from '@features/fa-admin-pages/components/icons/FaIconPro';
+import { DEFAULT_BUCKET_ICON, formatBucketQuota } from '@features/fa-disk-pages/bucketMetadata';
 import type { Disk } from '@/types';
 import StoreBucketModal from './modal/StoreBucketModal';
 import { storeBucketApi as api } from '@/services';
@@ -11,7 +13,7 @@ import BucketUserList from "./cube/BucketUserList";
 
 const serviceName = '文件仓库';
 const biz = 'disk_store_bucket';
-const numericColumns = new Set(['size', 'fileCount', 'dirCount']);
+const numericColumns = new Set(['size', 'quotaBytes', 'fileCount', 'dirCount']);
 const timeColumns = new Set(['crtTime', 'updTime']);
 
 /**
@@ -31,10 +33,24 @@ export default function StoreBucketList() {
     const { sorter } = queryParams;
     const columns: FaberTable.ColumnsProp<Disk.StoreBucket>[] = [
       { ...BaseTableUtils.genIdColumn('ID', 'id', 70, sorter), className: 'fa-system-list-number' },
-      BaseTableUtils.genEllipsisSorterColumn('库名称', 'name', undefined, sorter),
+      {
+        ...BaseTableUtils.genEllipsisSorterColumn('库名称', 'name', undefined, sorter),
+        render: (_, record) => (
+          <div className="fa-flex-row-center" style={{ gap: 8, minWidth: 0 }}>
+            <FaIconPro icon={record.icon || DEFAULT_BUCKET_ICON} aria-hidden="true" style={{ flexShrink: 0 }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <TableTextCell value={record.name} />
+            </div>
+          </div>
+        ),
+      },
       {
         ...BaseTableUtils.genSimpleSorterColumn('总文件大小', 'size', 120, sorter),
         render: (value) => isTableEmptyValue(value) ? <TableEmptyValue /> : FaUtils.sizeToHuman(value),
+      },
+      {
+        ...BaseTableUtils.genSimpleSorterColumn('仓库配额', 'quotaBytes', 120, sorter),
+        render: (_, record) => record.quotaBytes == null ? <TableEmptyValue /> : formatBucketQuota(record.quotaBytes),
       },
       BaseTableUtils.genSimpleSorterColumn('文件数量', 'fileCount', 120, sorter),
       BaseTableUtils.genSimpleSorterColumn('目录数量', 'dirCount', 120, sorter),

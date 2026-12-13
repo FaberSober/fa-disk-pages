@@ -2,9 +2,19 @@ import { PlusOutlined } from '@ant-design/icons';
 import { type CommonModalProps, DragModal, Fa, FaUtils, TableActionButton, useApiLoading } from '@fa/ui';
 import { storeBucketApi } from '@features/fa-disk-pages/services';
 import { Disk } from '@features/fa-disk-pages/types';
-import { Button, Form, Input } from 'antd';
-import { get } from 'lodash';
+import IconSelect from '@features/fa-admin-pages/components/icons/IconSelect';
+import { Button, Form, Input, InputNumber } from 'antd';
 import { cloneElement, isValidElement, type MouseEventHandler, useState } from 'react';
+
+import { BYTES_PER_GIB } from '@features/fa-disk-pages/bucketMetadata';
+
+const MAX_QUOTA_GIB = Math.floor(Number.MAX_SAFE_INTEGER / BYTES_PER_GIB);
+
+interface BucketFormValues {
+  name: string;
+  quotaGiB: number;
+  icon?: string;
+}
 
 /**
  * STORE-库实体新增、编辑弹框
@@ -19,16 +29,17 @@ export default function StoreBucketModal({
   onOpen,
   ...props
 }: CommonModalProps<Disk.StoreBucket>) {
-  const [form] = Form.useForm();
+  const [form] = Form.useForm<BucketFormValues>();
 
   const [open, setOpen] = useState(false);
 
   /** 提交表单 */
-  function onFinish(fieldsValue: any) {
+  function onFinish({ name, quotaGiB, icon }: BucketFormValues) {
     const values = {
-      ...record,
-      ...fieldsValue,
-      // birthday: getDateStr000(fieldsValue.birthday),
+      id: record?.id,
+      name,
+      quotaBytes: Math.round(quotaGiB * BYTES_PER_GIB),
+      icon: icon ?? '',
     };
     storeBucketApi.saveOrUpdate(values).then((res) => {
       FaUtils.showResponse(res, '保存文件仓库信息');
@@ -41,7 +52,9 @@ export default function StoreBucketModal({
 
   function getInitialValues() {
     return {
-      name: get(record, 'name'),
+      name: record?.name,
+      quotaGiB: record?.quotaBytes == null ? 10 : record.quotaBytes / BYTES_PER_GIB,
+      icon: record?.icon || undefined,
     };
   }
 
@@ -80,6 +93,17 @@ export default function StoreBucketModal({
         <Form form={form} onFinish={onFinish}>
           <Form.Item name="name" label="库名称" rules={[{ required: true }]} {...FaUtils.formItemFullLayout}>
             <Input />
+          </Form.Item>
+          <Form.Item
+            name="quotaGiB"
+            label="存储配额"
+            rules={[{ required: true, type: 'number', min: 1 / BYTES_PER_GIB, max: MAX_QUOTA_GIB }]}
+            {...FaUtils.formItemFullLayout}
+          >
+            <InputNumber min={1 / BYTES_PER_GIB} max={MAX_QUOTA_GIB} suffix="GiB" />
+          </Form.Item>
+          <Form.Item name="icon" label="仓库图标" {...FaUtils.formItemFullLayout}>
+            <IconSelect />
           </Form.Item>
         </Form>
       </DragModal>

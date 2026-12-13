@@ -6,14 +6,28 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  min-height: var(--fa-query-area-height);
   padding: 4px 12px;
   border-bottom: 1px solid var(--fa-border-color);
   background: var(--fa-bg-list-controls);
 }
 
+.fa-disk-file-toolbar {
+  min-height: var(--fa-query-area-height);
+}
+
+.fa-disk-file-selection,
+.fa-disk-grid-summary {
+  min-height: var(--fa-table-row-height-compact);
+}
+
 .fa-disk-file-selection {
-  background: var(--fa-bg-color-highlight);
+  padding-block: 2px;
+  background: var(--fa-primary-selection-bg);
+
+  .ant-btn {
+    height: var(--fa-control-height-sm);
+    padding-block: 0;
+  }
 }
 
 .fa-disk-table-file {
@@ -22,7 +36,7 @@
 
 .fa-disk-file-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(112px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100px, 100%), 1fr));
   gap: 8px;
   padding: 12px;
 }
@@ -34,7 +48,7 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
-  padding: 12px 8px;
+  padding: 8px 6px;
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;
@@ -48,12 +62,12 @@
 
   &.is-selected {
     border-color: color-mix(in srgb, var(--primary-color) 48%, var(--fa-border-color));
-    background: var(--fa-bg-color-highlight);
+    background: var(--fa-primary-selection-bg);
   }
 
   .fa-disk-file-type {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     font-size: 20px;
     background: transparent;
   }
@@ -100,4 +114,36 @@
 
 .fa-disk-list-item-name:hover {
   color: var(--primary-color);
+}
+
+.fa-disk-grid-context-menu.contexify {
+  --contexify-menu-bgColor: var(--fa-bg-elevated);
+  --contexify-item-color: var(--fa-text-color);
+  --contexify-activeItem-color: var(--fa-text-color);
+  --contexify-activeItem-bgColor: var(--fa-primary-selection-bg);
+  --contexify-separator-color: var(--fa-border-color);
+
+  border: 1px solid var(--fa-border-color);
+}
+
+@property --fa-disk-tag-color {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #808080;
+}
+
+.ant-tag.fa-disk-file-tag {
+  color: color-mix(in srgb, var(--fa-disk-tag-color) 24%, var(--fa-text-color));
+  background: color-mix(in srgb, var(--fa-disk-tag-color) 15%, var(--fa-bg-elevated));
+  border-color: color-mix(in srgb, var(--fa-disk-tag-color) 30%, var(--fa-bg-elevated));
+
+  .ant-tag-close-icon {
+    color: currentColor;
+    opacity: 0.75;
+
+    &:hover,
+    &:focus-visible {
+      opacity: 1;
+    }
+  }
 }

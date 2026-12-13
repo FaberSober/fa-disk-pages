@@ -1,13 +1,13 @@
-import React, { useContext, useEffect } from 'react';
+import { useContext, useEffect } from 'react';
 import { SearchOutlined } from '@ant-design/icons';
 import { Button, Form, Input, Modal, Space } from 'antd';
-import { AuthDelBtn, BaseBizTable, BaseTableUtils, clearForm, FaberTable, Fa, FaUtils, useDelete, useTableQueryParams } from '@fa/ui';
-import { trim } from 'lodash';
+import { AuthDelBtn, BaseBizTable, BaseTableUtils, clearForm, CompactSystemList, FaberTable, Fa, FaUtils, useDelete, useTableQueryParams } from '@fa/ui';
 import { Disk } from '@/types';
 import { storeFileApi as api } from '@/services';
 import { DiskContext } from '@/layout';
-import { FileIcon } from '@/components';
 import StoreFilePutBackToModal from "@features/fa-disk-pages/pages/admin/disk/store/recycle/modal/StoreFilePutBackToModal";
+
+import StoreFileNameCell, { StoreFilePathCell } from '../StoreFileNameCell';
 
 const serviceName = '回收站';
 const biz = 'disk_store_file_recycle';
@@ -64,60 +64,30 @@ export default function StoreFileRecycleList() {
     return [
       BaseTableUtils.genIdColumn('ID', 'id', 70, sorter),
       {
-        ...BaseTableUtils.genSimpleSorterColumn('名称', 'name', undefined, sorter),
-        render: (_val, r) => (
-          <div className="fa-flex-row-center">
-            <a className="fa-flex-row-center" style={{ color: 'var(--fa-text-color)' }}>
-              <FileIcon file={r} width={30} style={{ marginRight: 6 }} />
-              <div>
-                <div>{r.name}</div>
-                <div style={{ fontSize: '6px', color: 'var(--fa-text-color-light100)' }}>
-                  {trim(r.fullPath)
-                    .split(',')
-                    .map((i) => i.replaceAll('#', ''))
-                    .join('/')}
-                </div>
-              </div>
-            </a>
-          </div>
-        ),
+        ...BaseTableUtils.genSimpleSorterColumn('文件名', 'name', undefined, sorter),
+        render: (_val, r) => <StoreFileNameCell file={r} />,
+      },
+      {
+        title: '所在目录',
+        dataIndex: 'fullPath',
+        width: 180,
+        tcChecked: true,
+        render: (_, file) => <StoreFilePathCell value={file.fullPath} />,
       },
       {
         ...BaseTableUtils.genSimpleSorterColumn('大小', 'size', 100, sorter),
-        render: (_val, r) => (r.dir ? `${r.size}项` : FaUtils.sizeToHuman(r.size, 0)),
+        align: 'right',
+        render: (_, file) => file.dir ? `${file.size} 项` : FaUtils.sizeToHuman(file.size),
       },
-      {
-        title: '删除时间',
-        dataIndex: 'updTime',
-        sorter: true,
-        sortOrder: BaseTableUtils.getSortOrder(sorter, 'updTime'),
-        width: 160,
-        tcChecked: true,
-      },
-      {
-        title: '删除用户',
-        dataIndex: 'updName',
-        sorter: true,
-        sortOrder: BaseTableUtils.getSortOrder(sorter, 'updName'),
-        width: 100,
-        tcChecked: true,
-      },
-      {
-        title: '删除IP',
-        dataIndex: 'updHost',
-        sorter: true,
-        sortOrder: BaseTableUtils.getSortOrder(sorter, 'updHost'),
-        width: 120,
-        tcChecked: true,
-      },
+      BaseTableUtils.genSimpleSorterColumn('删除时间', 'updTime', 165, sorter),
+      BaseTableUtils.genSimpleSorterColumn('删除用户', 'updName', 100, sorter),
+      BaseTableUtils.genSimpleSorterColumn('删除 IP', 'updHost', 132, sorter),
       {
         title: '操作',
         dataIndex: 'menu',
-        render: (_, r) => (
-          <Space>
-            <AuthDelBtn handleDelete={() => handleDelete(r.id)} />
-          </Space>
-        ),
+        align: 'right',
+        className: 'fa-system-list-operation',
+        render: (_, file) => <AuthDelBtn showIcon={false} handleDelete={() => handleDelete(file.id)} />,
         width: 70,
         fixed: 'right',
         tcRequired: true,
@@ -127,31 +97,24 @@ export default function StoreFileRecycleList() {
   }
 
   return (
-    <div className="fa-full-content fa-flex-column fa-bg-white">
-      <div style={{ display: 'flex', alignItems: 'center', position: 'relative', padding: 8 }}>
-        <div className="fa-h3">{serviceName}</div>
-        <div className="fa-table-subtitle">
-          <span>展示库删除文件列表</span>
-        </div>
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>
-          <Form form={form} layout="inline" onFinish={setFormValues}>
-            <Form.Item name="name" label="名称">
-              <Input placeholder="请输入文件名称" />
-            </Form.Item>
-          </Form>
-
+    <CompactSystemList
+      title={serviceName}
+      query={
+        <Form form={form} layout="inline" colon={false} className="fa-system-list-query" onFinish={setFormValues}>
+          <Form.Item name="name" label="文件名">
+            <Input placeholder="请输入文件名" allowClear />
+          </Form.Item>
           <Space>
-            <Button onClick={() => form.submit()} loading={loading} icon={<SearchOutlined />}>
-              查询
-            </Button>
-            <Button onClick={() => clearForm(form)}>
-              重置
-            </Button>
+            <Button type="primary" htmlType="submit" loading={loading} icon={<SearchOutlined />}>查询</Button>
+            <Button onClick={() => clearForm(form)}>重置</Button>
           </Space>
-        </div>
-      </div>
-
+        </Form>
+      }
+    >
       <BaseBizTable
+        className="fa-system-list-table"
+        scrollbarPosition="bottom"
+        columnConfigInToolbar
         rowKey="id"
         biz={biz}
         columns={genColumns()}
@@ -174,6 +137,6 @@ export default function StoreFileRecycleList() {
           );
         }}
       />
-    </div>
+    </CompactSystemList>
   );
 }

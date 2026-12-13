@@ -1,9 +1,9 @@
 import React, { useContext, useState } from 'react';
 import { Disk } from "@/types";
 import { isNil, trim } from "lodash";
-import { Drawer, Dropdown, Space, TableProps, Tag } from "antd";
+import { Drawer, Space, TableProps, Tag } from "antd";
 import { BaseBizTable, Fa, FaHref, FaUtils, type FaberTable, TableTextCell } from "@fa/ui";
-import { DownloadOutlined, EditOutlined, EllipsisOutlined } from "@ant-design/icons";
+import { EditOutlined } from "@ant-design/icons";
 import { storeFileApi, storeFileTagApi } from "@/services";
 import { FileTypeIcon } from "@/components";
 import StoreDirModal from "../modal/StoreDirModal";
@@ -98,7 +98,8 @@ export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...pr
             {record.tags.map(i => (
               <Tag
                 key={i.id}
-                color={i.color}
+                className="fa-disk-file-tag"
+                style={{ '--fa-disk-tag-color': i.color } as React.CSSProperties}
                 closable
                 onClose={(event) => handleRemoveTagLink(i.id, event)}
               >{i.name}</Tag>
@@ -131,40 +132,20 @@ export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...pr
       dataIndex: 'menu',
       tcType: 'menu',
       className: 'fa-system-list-operation',
+      align: 'right',
       render: (_, r: Disk.StoreFile) => {
-        const items = [
-          {
-            key: '1',
-            label: (
-              <StoreDirModal record={r} dirId={dirId} title="重命名" fetchFinish={onRefresh}>
-                <FaHref icon={<EditOutlined/>} text="重命名"/>
-              </StoreDirModal>
-            ),
-          },
-          {
-            key: '2',
-            label: (
-              <FaHref icon={<DownloadOutlined />} text="下载" onClick={() => handleDownload(r)}/>
-            ),
-          },
-          // {
-          //   key: '4',
-          //   danger: true,
-          //   label: '删除',
-          // },
-        ];
         const documentType = FaUtils.getDocumentTypeByExt(r.type); // 判断是office文档
         return (
           <Space>
             {documentType && <FaHref onClick={() => handleEdit(r)} icon={<EditOutlined />} text="编辑"/>}
-            <Dropdown menu={{items}} trigger={['click']}>
-              <FaHref icon={<EllipsisOutlined/>} text="更多"/>
-            </Dropdown>
-            {/*<AuthDelBtn handleDelete={() => handleDeleteItem(r)} />*/}
+            <StoreDirModal record={r} dirId={dirId} title="重命名" fetchFinish={onRefresh}>
+              <FaHref text="重命名"/>
+            </StoreDirModal>
+            <FaHref text="下载" onClick={() => handleDownload(r)}/>
           </Space>
         )
       },
-      width: 160,
+      width: 120,
       fixed: 'right',
     },
   ];

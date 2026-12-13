@@ -221,6 +221,7 @@ export default function index() {
       }}>
         {viewType === 'list' && (
           <FileTable
+            showHeader={selectedRowKeys.length === 0}
             dirId={dirId}
             onRefresh={refreshDir}
             loading={loadingDir}

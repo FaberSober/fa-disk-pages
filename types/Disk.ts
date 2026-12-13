@@ -14,6 +14,8 @@ namespace Disk {
     dirCount: number;
     /** 文件数量 */
     fileCount: number;
+    quotaBytes?: number;
+    icon?: string | null;
   }
 
   /** STORE-库-人员关联 */

@@ -97,14 +97,14 @@ export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelec
   return (
     <div>
       {showHeader && (
-        <div className="fa-flex-row-center fa-border-b fa-bg-grey" style={{ height: 39 }}>
+        <div className="fa-disk-grid-summary fa-flex-row-center fa-border-b fa-bg-grey">
           <Checkbox
             checked={files.length > 0 && selectedRowKeys.length === files.length}
             onChange={() => handleChangeAll()}
             style={{ marginLeft: 8 }}
           >
             <div style={{ marginLeft: 6 }}>
-              共<a>{total ?? files.length}</a>个条目
+              {`共 ${total ?? files.length} 个条目`}
             </div>
           </Checkbox>
         </div>
@@ -137,7 +137,7 @@ export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelec
       </div>
 
       {/* context menu */}
-      <Menu id={MENU_ID} className="contextMenu">
+      <Menu id={MENU_ID} className="fa-disk-grid-context-menu">
         {selectedRowKeys.length === 1 && (
           <Item id="rename" onClick={handleItemClick}>
             <EditOutlined style={{ width: 16 }} /> 重命名

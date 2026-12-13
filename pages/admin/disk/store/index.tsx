@@ -17,6 +17,12 @@ import './index.scss';
 export default function index() {
   const [activeKey, setActiveKey] = useState<string>("all");
   const { bucket } = useContext(DiskContext);
+  const usedBytes = bucket.size ?? 0;
+  const quotaBytes = bucket.quotaBytes;
+  const usagePercent = quotaBytes != null && quotaBytes > 0 ? (usedBytes / quotaBytes) * 100 : null;
+  const usageLabel = usagePercent != null && usagePercent > 0 && usagePercent < 0.1
+    ? '<0.1%'
+    : usagePercent == null ? null : `${usagePercent.toLocaleString(undefined, { maximumFractionDigits: 1 })}%`;
 
   const items: MenuProps['items'] = [
     {
@@ -48,9 +54,16 @@ export default function index() {
         <FaFlexRestLayout>
           <Menu items={items} selectedKeys={[activeKey]} onSelect={({key}) => setActiveKey(key)} style={{height: '100%'}} />
         </FaFlexRestLayout>
-        <div className="fa-disk-store-usage">
-          <span>已用空间</span>
-          <strong>{FaUtils.sizeToHuman(bucket.size ?? 0)}</strong>
+        <div className="fa-disk-store-footer">
+          <div className="fa-disk-store-usage" title={FaUtils.sizeToHuman(usedBytes)}>
+            <div className="fa-disk-store-usage-label">
+              <span>已用空间</span>
+              <strong>{usageLabel ?? FaUtils.sizeToHuman(usedBytes)}</strong>
+            </div>
+            {usagePercent != null && (
+              <progress className="fa-disk-store-usage-progress" max={100} value={Math.min(usagePercent, 100)} aria-label="已用空间占配额比例" />
+            )}
+          </div>
         </div>
       </aside>
 

@@ -1,0 +1,128 @@
+.fa-disk-bucket-trigger.ant-btn {
+  display: flex;
+  justify-content: space-between;
+  height: auto;
+  min-height: 52px;
+  padding: 5px 10px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  text-align: start;
+}
+
+.fa-disk-bucket-info {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+
+  > strong,
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  > span {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.fa-disk-bucket-panel {
+  width: min(400px, calc(100vw - 24px));
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--fa-text-color) 20%, var(--fa-border-color));
+  border-radius: 14px;
+  background: var(--fa-bg-color-hover);
+  color: var(--fa-text-color);
+}
+
+.fa-disk-bucket-panel-header,
+.fa-disk-bucket-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+}
+
+.fa-disk-bucket-panel-header {
+  background: var(--fa-bg-list-controls);
+  border-bottom: 1px solid var(--fa-border-color);
+
+  > span {
+    color: var(--fa-subtitle-color);
+    font-size: 12px;
+  }
+}
+
+.fa-disk-bucket-panel-search {
+  padding: 10px;
+  border-bottom: 1px solid var(--fa-border-color);
+
+  .ant-input-affix-wrapper {
+    min-height: 36px;
+    padding-inline: 12px;
+    border-radius: 8px;
+  }
+}
+
+.fa-disk-bucket-panel-list {
+  display: grid;
+  gap: 4px;
+  max-height: min(320px, 45vh);
+  padding: 6px;
+  overflow: auto;
+}
+
+.fa-disk-bucket-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fa-bg-list-controls);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: color-mix(in srgb, var(--primary-color) 70%, var(--fa-border-color));
+    background: var(--fa-primary-selection-bg);
+
+    .fa-disk-bucket-icon {
+      background: color-mix(in srgb, var(--primary-color) 22%, var(--fa-bg-list-controls));
+    }
+
+    > .anticon {
+      color: var(--primary-color);
+    }
+  }
+
+  .fa-disk-bucket-info > span {
+    color: var(--fa-subtitle-color);
+  }
+}
+
+.fa-disk-bucket-icon {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--fa-bg-list-controls);
+}
+
+.fa-disk-bucket-panel-footer {
+  padding: 6px 8px;
+  background: var(--fa-bg-list-controls);
+  border-top: 1px solid var(--fa-border-color);
+}
