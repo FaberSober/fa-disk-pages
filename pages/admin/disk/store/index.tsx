@@ -1,12 +1,13 @@
 import FaIconPro from '@features/fa-admin-pages/components/icons/FaIconPro';
-import { BucketSelBtn } from "@/layout";
-import { FaFlexRestLayout } from "@fa/ui";
+import { BucketSelBtn, DiskContext } from "@/layout";
+import { FaFlexRestLayout, FaUtils } from "@fa/ui";
 import { Menu, MenuProps } from "antd";
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import All from './alls';
 import Recent from './recent';
 import Recycle from './recycle';
 import Tags from "./tags";
+import './index.scss';
 
 
 /**
@@ -15,6 +16,7 @@ import Tags from "./tags";
  */
 export default function index() {
   const [activeKey, setActiveKey] = useState<string>("all");
+  const { bucket } = useContext(DiskContext);
 
   const items: MenuProps['items'] = [
     {
@@ -41,12 +43,16 @@ export default function index() {
 
   return (
     <div className="fa-full-content fa-bg-white fa-flex-row">
-      <div className="fa-flex-column" style={{width: 140}}>
+      <aside className="fa-disk-store-nav" aria-label="文件导航">
         <BucketSelBtn/>
         <FaFlexRestLayout>
           <Menu items={items} selectedKeys={[activeKey]} onSelect={({key}) => setActiveKey(key)} style={{height: '100%'}} />
         </FaFlexRestLayout>
-      </div>
+        <div className="fa-disk-store-usage">
+          <span>已用空间</span>
+          <strong>{FaUtils.sizeToHuman(bucket.size ?? 0)}</strong>
+        </div>
+      </aside>
 
       <FaFlexRestLayout>
         {activeKey === 'all'      && <All />}

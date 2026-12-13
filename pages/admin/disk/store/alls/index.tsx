@@ -2,7 +2,7 @@ import { StoreTagTreeSelect } from "@/components";
 import { DiskContext } from '@/layout';
 import { storeFileApi } from '@/services';
 import { Disk } from '@/types';
-import { DownloadOutlined } from '@ant-design/icons';
+import { DownloadOutlined, PlusOutlined } from '@ant-design/icons';
 import { BaseTableUtils, CompactSystemList, Fa, FaUtils, useApiLoading } from '@fa/ui';
 import { Button, Checkbox, Input, Modal, Pagination, Select, Space, TreeSelect } from 'antd';
 import { isNil, trim } from 'lodash';
@@ -130,8 +130,8 @@ export default function index() {
   };
   return (
     <CompactSystemList footer={viewType === 'kanban' && <Pagination {...paginationProps} style={{ marginInlineStart: 'auto' }} />}>
-      <div className="fa-flex-row-center fa-p8 fa-border-b">
-        <Space className="fa-flex-1">
+      <div className="fa-disk-file-toolbar">
+        <Space wrap className="fa-flex-1">
           <StoreDirPath dirId={dirId} onClick={setDirId} />
           <Input.Group compact style={{ display: 'flex' }}>
             <Select
@@ -171,7 +171,9 @@ export default function index() {
         </Space>
 
         <Space>
-          <StoreDirModal title="新建目录" dirId={dirId} addBtn fetchFinish={refreshDir} />
+          <StoreDirModal title="新建目录" dirId={dirId} fetchFinish={refreshDir}>
+            <Button icon={<PlusOutlined />}>新建目录</Button>
+          </StoreDirModal>
           <StoreUploadFile dirId={dirId} onSuccess={refreshDir} />
           <ViewTypeToggle value={viewType} onChange={setViewType} />
         </Space>
@@ -179,8 +181,8 @@ export default function index() {
 
       {/* selected rows */}
       {selectedRowKeys.length > 0 && (
-        <div className="fa-bg-grey fa-border-b fa-flex-row-center" style={{ height: 39, padding: '0 8px' }}>
-          <Space>
+        <div className="fa-disk-file-selection">
+          <Space wrap>
             <Checkbox
               indeterminate={selectedRowKeys.length < array.length}
               checked={selectedRowKeys.length === array.length}
@@ -205,8 +207,8 @@ export default function index() {
             <Button onClick={handleBatchDelete} loading={loadingRemoveBatchByIds} danger>
               删除
             </Button>
-            <Button onClick={() => setSelectedRowKeys([])}>取消</Button>
           </Space>
+          <Button type="text" onClick={() => setSelectedRowKeys([])}>取消选择</Button>
         </div>
       )}
 
@@ -224,7 +226,6 @@ export default function index() {
             loading={loadingDir}
             dataSource={array}
             pagination={paginationProps}
-            showHeader={selectedRowKeys.length === 0}
             rowSelection={{
               selectedRowKeys: selectedRowKeys,
               onChange: (ks) => {

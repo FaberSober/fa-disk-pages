@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Disk } from '@/types';
-import { Checkbox, Modal } from 'antd';
+import { Checkbox, Empty, Modal } from 'antd';
 import useKeyboardJs from 'react-use/lib/useKeyboardJs';
 import { Item, ItemParams, Menu, useContextMenu } from 'react-contexify';
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
+import { CheckOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { storeFileApi } from '@/services';
 import { Fa, FaUtils } from "@fa/ui";
-import { FileIcon } from '@/components';
+import { FileTypeIcon } from '@/components';
 import StoreDirModal from '../modal/StoreDirModal';
 
 
@@ -109,24 +109,29 @@ export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelec
           </Checkbox>
         </div>
       )}
-      <div className="fa-flex-row fa-flex-wrap">
+      {!files.length && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无文件" />}
+      <div className="fa-disk-file-grid">
         {files.map((i) => {
           const sel = selectedRowKeys.indexOf(i.id) > -1;
           return (
-            <div
+            <button
               key={i.id}
-              className="fa-disk-grid-item"
+              type="button"
+              className={`fa-disk-grid-item${sel ? ' is-selected' : ''}`}
+              aria-pressed={sel}
+              title={i.name}
               onClick={() => handleClickItem(i)}
+              onKeyDown={(event) => { if (i.dir && event.key === 'Enter') { event.preventDefault(); onIntoDir(i.id); } }}
               onDoubleClick={() => {
                 if (i.dir) onIntoDir(i.id);
               }}
               onContextMenu={(e) => handleContextMenu(e, i)}
             >
-              <div className={sel ? 'fa-disk-grid-item-icon-selected' : 'fa-disk-grid-item-icon'}>
-                <FileIcon file={i} width={60} />
-              </div>
-              <div className={sel ? 'fa-disk-grid-item-name-selected' : 'fa-disk-grid-item-name'}>{i.name}</div>
-            </div>
+              {sel && <CheckOutlined className="fa-disk-grid-selected-icon" />}
+              <FileTypeIcon name={i.name} directory={i.dir} />
+              <span className="fa-disk-grid-item-name">{i.name}</span>
+              <span className="fa-disk-grid-item-size">{i.dir ? `${i.size} 项` : FaUtils.sizeToHuman(i.size)}</span>
+            </button>
           );
         })}
       </div>

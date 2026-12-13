@@ -3,6 +3,20 @@ import FaIconPro from '@features/fa-admin-pages/components/icons/FaIconPro';
 import { CSSProperties, useEffect, useState } from 'react';
 import { storeFileApi } from '@/services';
 import { Disk } from '@/types';
+import './FileIcon.scss';
+
+export function FileTypeIcon({ name, directory }: { name: string; directory?: boolean }) {
+  const extension = name.split('.').pop()?.toLowerCase() ?? '';
+  const kind = directory ? 'folder'
+    : FaUtils.isImg(extension) ? 'image'
+    : /^(mp4|webm|mov|avi|mkv)$/.test(extension) ? 'video'
+    : extension === 'pdf' ? 'pdf'
+    : /^(docx?|xlsx?|pptx?)$/.test(extension) ? 'office'
+    : /^(js|jsx|ts|tsx|html|css|json|py|java)$/.test(extension) ? 'code'
+    : 'file';
+  const icons = { folder: 'folder', image: 'image', video: 'film', pdf: 'file-pdf', office: 'file-lines', code: 'code', file: 'file-lines' };
+  return <span aria-hidden="true" className={`fa-disk-file-type is-${kind}`}><FaIconPro icon={`fa-solid fa-${icons[kind]}`} /></span>;
+}
 
 export interface FileIconProps {
   file: Disk.StoreFile;

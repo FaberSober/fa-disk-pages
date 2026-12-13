@@ -1,44 +1,82 @@
+.fa-disk-file-toolbar,
+.fa-disk-file-selection {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  min-height: var(--fa-query-area-height);
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--fa-border-color);
+  background: var(--fa-bg-list-controls);
+}
+
+.fa-disk-file-selection {
+  background: var(--fa-bg-color-highlight);
+}
+
+.fa-disk-table-file {
+  gap: 8px;
+}
+
+.fa-disk-file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(112px, 100%), 1fr));
+  gap: 8px;
+  padding: 12px;
+}
+
 .fa-disk-grid-item {
-  width: 100px;
-  height: 100px;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  transition: var(--fa-transition);
-  padding-top: 2px;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fa-text-color);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--fa-bg-color-hover);
+  }
+
+  &.is-selected {
+    border-color: color-mix(in srgb, var(--primary-color) 48%, var(--fa-border-color));
+    background: var(--fa-bg-color-highlight);
+  }
+
+  .fa-disk-file-type {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+    background: transparent;
+  }
 }
 
-.fa-disk-grid-item:hover {
-  //background-color: $fa-hover-bg;
+.fa-disk-grid-selected-icon {
+  position: absolute;
+  inset: 6px auto auto 6px;
+  color: var(--primary-color);
 }
 
-.fa-disk-grid-item-icon,
-.fa-disk-grid-item-icon-selected {
-  width: 80px;
-  height: 80px;
-  border-radius: var(--fa-border-radius);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 4px;
-}
-
-.fa-disk-grid-item-icon-selected {
-  background-color: var(--fa-hover-bg);
-}
-
-.fa-disk-grid-item-name,
-.fa-disk-grid-item-name-selected {
-  font-size: 12px;
-  border-radius: var(--fa-border-radius);
-  max-width: 100px;
+.fa-disk-grid-item-name {
+  width: 100%;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
 }
 
-.fa-disk-grid-item-name-selected {
-  background-color: var(--primary-color);
-  color: var(--fa-text-color-highlight);
-  padding: 0 4px;
+.fa-disk-grid-item-size {
+  color: var(--fa-subtitle-color);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
 .fa-disk-list-item-name {

@@ -5,7 +5,7 @@ import { Drawer, Dropdown, Space, TableProps, Tag } from "antd";
 import { BaseBizTable, Fa, FaHref, FaUtils, type FaberTable, TableTextCell } from "@fa/ui";
 import { DownloadOutlined, EditOutlined, EllipsisOutlined } from "@ant-design/icons";
 import { storeFileApi, storeFileTagApi } from "@/services";
-import { FileIcon } from "@/components";
+import { FileTypeIcon } from "@/components";
 import StoreDirModal from "../modal/StoreDirModal";
 import FileSaveDetail from "./FileSaveDetail";
 import { MenuLayoutContext } from "@features/fa-admin-pages/layout";
@@ -73,8 +73,8 @@ export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...pr
       sorter: true,
       render: (_, r: Disk.StoreFile) => {
         return (
-          <div className="fa-flex-row-center">
-            <FileIcon file={r} width={20} style={{ marginInlineEnd: 6 }} />
+          <div className="fa-flex-row-center fa-disk-table-file">
+            <FileTypeIcon name={r.name} directory={r.dir} />
             <button
               type="button"
               className="fa-disk-list-item-name"

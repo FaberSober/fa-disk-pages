@@ -1,0 +1,26 @@
+.fa-disk-store-nav {
+  display: flex;
+  flex: 0 0 clamp(144px, 13vw, 192px);
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px;
+  background: var(--fa-bg-list-controls);
+
+  .ant-menu.ant-menu-root {
+    border-inline-end: 0;
+    background: transparent;
+  }
+}
+
+.fa-disk-store-usage {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 4px;
+  padding: 8px;
+  border: 1px solid var(--fa-border-color);
+  border-radius: 6px;
+  color: var(--fa-subtitle-color);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

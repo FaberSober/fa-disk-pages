@@ -1,6 +1,6 @@
 .fa-disk-upload-file-panel {
   position: fixed;
-  inset: auto 12px 12px auto;
+  inset: auto 12px calc(var(--fa-query-area-height) + 12px) auto;
   z-index: 999;
   width: min(400px, calc(100vw - 24px));
   max-height: calc(100dvh - 24px);
@@ -59,6 +59,7 @@
 
 .fa-disk-upload-file-panel-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
@@ -95,4 +96,28 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
+
+  .upload-status.is-success {
+    color: var(--ant-color-success, #16845b);
+  }
+
+  &.is-uploading {
+    background: var(--fa-bg-color-highlight);
+  }
+
+  .upload-progress {
+    flex-basis: 100%;
+    margin: 0;
+  }
+}
+
+.fa-disk-upload-file-panel-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--fa-border-color);
+  background: var(--fa-bg-list-controls);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }

@@ -1,0 +1,15 @@
+.fa-disk-file-type {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: var(--fa-text-color2);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+
+  &.is-folder { color: var(--ant-color-warning, #c78208); }
+  &.is-image { color: var(--ant-color-success, #16845b); }
+  &.is-pdf { color: var(--ant-color-error, #d74b54); }
+  &.is-video, &.is-office, &.is-code { color: var(--ant-color-link, var(--primary-color)); }
+}
