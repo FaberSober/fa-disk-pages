@@ -7,4 +7,4 @@ export { default as storeFileTagApi } from './disk/store/storeFileTag';
 export { default as storeTagApi } from './disk/store/storeTag';
 
 // ------------------------------------- Doc -------------------------------------
-export { default as diskOnlyofficeApi } from './disk/doc/diskOnlyoffice';
+// export { default as diskOnlyofficeApi } from './disk/doc/diskOnlyoffice';

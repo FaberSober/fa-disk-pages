@@ -1,4 +1,4 @@
-export const DEFAULT_BUCKET_ICON = 'fa-solid fa-box-archive';
+export const DEFAULT_BUCKET_ICON = 'mdi:archive';
 export const BYTES_PER_GIB = 1024 ** 3;
 
 export function formatBucketQuota(quotaBytes: number): string {

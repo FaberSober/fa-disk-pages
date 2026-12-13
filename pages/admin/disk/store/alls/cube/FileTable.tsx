@@ -1,14 +1,12 @@
-import React, { useContext, useState } from 'react';
+import React, { useState } from 'react';
 import { Disk } from "@/types";
 import { isNil, trim } from "lodash";
 import { Drawer, Space, TableProps, Tag } from "antd";
 import { BaseBizTable, Fa, FaHref, FaUtils, type FaberTable, TableTextCell } from "@fa/ui";
-import { EditOutlined } from "@ant-design/icons";
 import { storeFileApi, storeFileTagApi } from "@/services";
 import { FileTypeIcon } from "@/components";
 import StoreDirModal from "../modal/StoreDirModal";
 import FileSaveDetail from "./FileSaveDetail";
-import { MenuLayoutContext } from "@features/fa-admin-pages/layout";
 
 
 export interface FileTableProps extends Omit<TableProps<Disk.StoreFile>, 'columns'> {
@@ -23,7 +21,6 @@ export interface FileTableProps extends Omit<TableProps<Disk.StoreFile>, 'column
  * @date 2022/12/29 14:09
  */
 export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...props }: FileTableProps) {
-  const {addTab} = useContext(MenuLayoutContext)
   const [viewItem, setViewItem] = useState<Disk.StoreFile>();
 
 
@@ -53,16 +50,6 @@ export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...pr
         FaUtils.showResponse(res, '下载文件');
       }
     }).catch(() => tab?.close());
-  }
-
-  function handleEdit(i: Disk.StoreFile) {
-    addTab({
-      key: `/admin/disk/doc/edit/${i.id}`,
-      path: `/admin/disk/doc/edit/${i.id}`,
-      name: `编辑-${i.name}`,
-      type: 'inner', // iframe, inner-内部网页
-      closeable: true,
-    })
   }
 
   const columns: FaberTable.ColumnsProp<Disk.StoreFile>[] = [
@@ -134,10 +121,8 @@ export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...pr
       className: 'fa-system-list-operation',
       align: 'right',
       render: (_, r: Disk.StoreFile) => {
-        const documentType = FaUtils.getDocumentTypeByExt(r.type); // 判断是office文档
         return (
           <Space>
-            {documentType && <FaHref onClick={() => handleEdit(r)} icon={<EditOutlined />} text="编辑"/>}
             <StoreDirModal record={r} dirId={dirId} title="重命名" fetchFinish={onRefresh}>
               <FaHref text="重命名"/>
             </StoreDirModal>

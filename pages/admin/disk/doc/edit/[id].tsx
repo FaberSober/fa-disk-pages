@@ -1,19 +1,5 @@
-import React from 'react';
-import { useParams } from 'react-router-dom'
-import { DiskOnlyofficeEditor } from "@features/fa-disk-pages/components";
+import { Empty } from 'antd';
 
-
-/**
- * 在线编辑office文档
- * @author xu.pengfei
- * @date 2023/3/14 15:52
- */
 export default function DocEdit() {
-  const { id } = useParams()
-
-  return (
-    <div className="fa-full-content">
-      {id && <DiskOnlyofficeEditor storeFileId={id} mode="edit" />}
-    </div>
-  )
+  return <Empty description="当前版本暂不支持在线编辑" />;
 }

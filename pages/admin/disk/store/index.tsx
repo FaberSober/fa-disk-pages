@@ -1,4 +1,5 @@
-import FaIconPro from '@features/fa-admin-pages/components/icons/FaIconPro';
+import { Icon as MdiIcon } from '@iconify/react/offline';
+import mdi from '@features/fa-admin-pages/components/icons/mdi-common.json';
 import { BucketSelBtn, DiskContext } from "@/layout";
 import { FaFlexRestLayout, FaUtils } from "@fa/ui";
 import { Menu, MenuProps } from "antd";
@@ -28,22 +29,22 @@ export default function index() {
     {
       label: '全部文件',
       key: 'all',
-      icon: <FaIconPro icon="fa-solid fa-box-archive" />,
+      icon: <MdiIcon icon={mdi["archive"]} fontSize={18} />,
     },
     {
       label: '最近文件',
       key: 'recent',
-      icon: <FaIconPro icon="fa-solid fa-clock" />,
+      icon: <MdiIcon icon={mdi["clock"]} fontSize={18} />,
     },
     {
       label: '文件标签',
       key: 'tags',
-      icon: <FaIconPro icon="fa-solid fa-tags" />,
+      icon: <MdiIcon icon={mdi["tag-multiple"]} fontSize={18} />,
     },
     {
       label: '回收站',
       key: 'recycle',
-      icon: <FaIconPro icon="fa-solid fa-trash-can" />,
+      icon: <MdiIcon icon={mdi["trash-can"]} fontSize={18} />,
     },
   ]
 

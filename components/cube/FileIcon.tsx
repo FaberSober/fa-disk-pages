@@ -1,5 +1,6 @@
 import { FaUtils } from '@fa/ui';
-import FaIconPro from '@features/fa-admin-pages/components/icons/FaIconPro';
+import { Icon as MdiIcon } from '@iconify/react/offline';
+import mdi from '@features/fa-admin-pages/components/icons/mdi-common.json';
 import { CSSProperties, useEffect, useState } from 'react';
 import { storeFileApi } from '@/services';
 import { Disk } from '@/types';
@@ -14,8 +15,8 @@ export function FileTypeIcon({ name, directory }: { name: string; directory?: bo
     : /^(docx?|xlsx?|pptx?)$/.test(extension) ? 'office'
     : /^(js|jsx|ts|tsx|html|css|json|py|java)$/.test(extension) ? 'code'
     : 'file';
-  const icons = { folder: 'folder', image: 'image', video: 'film', pdf: 'file-pdf', office: 'file-lines', code: 'code', file: 'file-lines' };
-  return <span aria-hidden="true" className={`fa-disk-file-type is-${kind}`}><FaIconPro icon={`fa-solid fa-${icons[kind]}`} /></span>;
+  const icons = { folder: 'folder', image: 'image', video: 'filmstrip', pdf: 'file-pdf-box', office: 'file-document', code: 'code-tags', file: 'file-document' } as const;
+  return <span aria-hidden="true" className={`fa-disk-file-type is-${kind}`}><MdiIcon icon={mdi[icons[kind]]} fontSize={18} /></span>;
 }
 
 export interface FileIconProps {
@@ -57,7 +58,7 @@ export default function FileIcon({ file, width = 20, style }: FileIconProps) {
   if (file.dir) {
     return (
       <div style={divStyle}>
-        <FaIconPro icon="fa-solid fa-folder" style={{ width, height: width }} />
+        <MdiIcon icon={mdi["folder"]} fontSize={18} style={{ width, height: width }} />
       </div>
     );
   }
@@ -72,7 +73,7 @@ export default function FileIcon({ file, width = 20, style }: FileIconProps) {
 
   return (
     <div style={divStyle}>
-      <FaIconPro icon="fa-solid fa-file-lines" style={{ width, height: width }} />
+      <MdiIcon icon={mdi["file-document"]} fontSize={18} style={{ width, height: width }} />
     </div>
   );
 }
