@@ -42,8 +42,22 @@
 }
 
 .fa-disk-list-item-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
   cursor: pointer;
   color: var(--fa-text-color);
+}
+
+.fa-disk-list-item-path {
+  display: block;
+  color: var(--fa-text-color-light100);
+  font-size: 0.85em;
 }
 
 .fa-disk-list-item-name:hover {

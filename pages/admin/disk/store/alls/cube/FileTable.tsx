@@ -1,9 +1,8 @@
 import React, { useContext, useState } from 'react';
 import { Disk } from "@/types";
 import { isNil, trim } from "lodash";
-import { Drawer, Dropdown, Space, Table, TableProps, Tag } from "antd";
-import { ColumnsType } from "antd/es/table";
-import { Fa, FaHref, FaUtils } from "@fa/ui";
+import { Drawer, Dropdown, Space, TableProps, Tag } from "antd";
+import { BaseBizTable, Fa, FaHref, FaUtils, type FaberTable, TableTextCell } from "@fa/ui";
 import { DownloadOutlined, EditOutlined, EllipsisOutlined } from "@ant-design/icons";
 import { storeFileApi, storeFileTagApi } from "@/services";
 import { FileIcon } from "@/components";
@@ -66,29 +65,24 @@ export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...pr
     })
   }
 
-  const columns = [
+  const columns: FaberTable.ColumnsProp<Disk.StoreFile>[] = [
     {
       dataIndex: 'name',
       title: '文件名',
+      width: 260,
       sorter: true,
       render: (_, r: Disk.StoreFile) => {
         return (
           <div className="fa-flex-row-center">
-            <a
-              className="fa-flex-row-center"
-              style={{color: 'var(--fa-text-color)'}}
-              onClick={() => {
-                if (r.dir) {
-                  onIntoDir(r.id)
-                }
-              }}
+            <FileIcon file={r} width={20} style={{ marginInlineEnd: 6 }} />
+            <button
+              type="button"
+              className="fa-disk-list-item-name"
+              onClick={() => r.dir ? onIntoDir(r.id) : handleViewFile(r)}
             >
-              <FileIcon file={r} width={30} style={{marginRight: 6}} />
-              <div className="fa-disk-list-item-name" onClick={() => handleViewFile(r)}>
-                <div>{r.name}</div>
-                {showPath && <div style={{fontSize: '6px', color: 'var(--fa-text-color-light100)'}}>{trim(r.fullPath).split(",").map(i => i.replaceAll('#', '')).join('/')}</div>}
-              </div>
-            </a>
+              <TableTextCell value={r.name} />
+              {showPath && <span className="fa-disk-list-item-path">{trim(r.fullPath).split(",").map(i => i.replaceAll('#', '')).join('/')}</span>}
+            </button>
           </div>
         );
       },
@@ -135,6 +129,8 @@ export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...pr
     {
       title: '操作',
       dataIndex: 'menu',
+      tcType: 'menu',
+      className: 'fa-system-list-operation',
       render: (_, r: Disk.StoreFile) => {
         const items = [
           {
@@ -171,19 +167,24 @@ export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...pr
       width: 160,
       fixed: 'right',
     },
-  ] as ColumnsType<Disk.StoreFile>
+  ];
 
   return (
     <>
-      <Table
+      <BaseBizTable
+        biz="disk_store_file"
+        refreshList={onRefresh}
         rowKey="id"
-        columns={columns}
-        pagination={false}
+        columns={columns.map((column) => ({ ...column, tcChecked: true }))}
+        className="fa-system-list-table"
+        scrollbarPosition="bottom"
+        showTopDiv={false}
+        showTableColConfigBtn={false}
         size="small"
         {...props}
       />
 
-      <Drawer title="查看文件详情" size={800} open={viewItem != undefined} onClose={() => setViewItem(undefined)}>
+      <Drawer title="查看文件详情" size={800} open={viewItem !== undefined} onClose={() => setViewItem(undefined)}>
         {viewItem && <FileSaveDetail id={viewItem.id} />}
       </Drawer>
     </>

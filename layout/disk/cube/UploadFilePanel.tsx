@@ -1,56 +1,115 @@
-import { useContext, useState } from 'react';
-import { ArrowsAltOutlined, ShrinkOutlined } from "@ant-design/icons";
-import DiskContext from "@features/fa-disk-pages/layout/disk/context/DiskContext";
+import { DownOutlined, HolderOutlined, UpOutlined, UploadOutlined } from '@ant-design/icons';
+import { FaUtils } from '@fa/ui';
+import DiskContext from '@features/fa-disk-pages/layout/disk/context/DiskContext';
+import { Button, Empty, Progress } from 'antd';
+import { type PointerEvent, useContext, useEffect, useRef, useState } from 'react';
 import './UploadFilePanel.scss';
-import { Progress, Space } from "antd";
-import { FaUtils } from "@fa/ui";
 
+const edge = 12;
 
+function clampPosition(x: number, y: number, panel: HTMLElement) {
+  return {
+    x: Math.max(edge, Math.min(x, window.innerWidth - panel.offsetWidth - edge)),
+    y: Math.max(edge, Math.min(y, window.innerHeight - panel.offsetHeight - edge)),
+  };
+}
 
-/**
- * 展示正在上传的文件列表
- * @author xu.pengfei
- * @date 2023/2/27 16:05
- */
 export default function UploadFilePanel() {
-  const {uploadFiles} = useContext(DiskContext)
-  const [expand, setExpand] = useState(true)
+  const { uploadFiles, clearCompletedUploads } = useContext(DiskContext);
+  const [expand, setExpand] = useState(true);
+  const [position, setPosition] = useState<{ x: number; y: number }>();
+  const panelRef = useRef<HTMLElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number }>();
+  const hasPosition = position !== undefined;
+  const uploadingCount = uploadFiles.filter(({ status }) => status === 'uploading').length;
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || !hasPosition) return;
+    function keepInViewport() {
+      setPosition((current) => current && panel ? clampPosition(current.x, current.y, panel) : current);
+    }
+    const observer = new ResizeObserver(keepInViewport);
+    observer.observe(panel);
+    window.addEventListener('resize', keepInViewport);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', keepInViewport);
+    };
+  }, [hasPosition]);
+
+  function startDrag(event: PointerEvent<HTMLElement>) {
+    if (event.button !== 0 || !event.isPrimary || (event.target as HTMLElement).closest('button')) return;
+    const rect = panelRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    drag.current = { id: event.pointerId, x: event.clientX - rect.left, y: event.clientY - rect.top };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function movePanel(event: PointerEvent<HTMLElement>) {
+    const start = drag.current;
+    const panel = panelRef.current;
+    if (!start || start.id !== event.pointerId || !panel) return;
+    setPosition(clampPosition(event.clientX - start.x, event.clientY - start.y, panel));
+  }
+
+  function stopDrag(event: PointerEvent<HTMLElement>) {
+    if (drag.current?.id === event.pointerId) drag.current = undefined;
+  }
 
   return (
-    <div className="fa-disk-upload-file-panel" style={{ width: expand ? 440 : 200 }}>
-      <div className="fa-disk-upload-file-panel-title">
-        <div className="title">上传文件列表</div>
-
-        <div className="fa-normal-btn" onClick={() => setExpand(!expand)}>
-          {expand ? <ShrinkOutlined /> : <ArrowsAltOutlined />}
-        </div>
-      </div>
+    <section
+      ref={panelRef}
+      aria-label="上传文件列表"
+      className={`fa-disk-upload-file-panel${expand ? '' : ' fa-disk-upload-file-panel--collapsed'}`}
+      style={position && { left: position.x, top: position.y, right: 'auto', bottom: 'auto' }}
+    >
+      <header
+        className="fa-disk-upload-file-panel-title"
+        onPointerDown={startDrag}
+        onPointerMove={movePanel}
+        onLostPointerCapture={stopDrag}
+      >
+        <HolderOutlined className="drag-grip" />
+        <UploadOutlined />
+        <strong>上传文件列表{uploadFiles.length > 0 && <span className="upload-count">（{uploadFiles.length}）</span>}</strong>
+        {uploadingCount > 0 && <span className="upload-count">{uploadingCount} 项上传中</span>}
+        {uploadFiles.some(({ status }) => status === 'success') && (
+          <Button type="text" size="small" onClick={clearCompletedUploads}>清除已完成</Button>
+        )}
+        <Button
+          type="text"
+          size="small"
+          className="expand-button"
+          icon={expand ? <DownOutlined /> : <UpOutlined />}
+          aria-label={expand ? '收起上传列表' : '展开上传列表'}
+          aria-expanded={expand}
+          onClick={() => setExpand((value) => !value)}
+        />
+      </header>
 
       {expand && (
         <div className="fa-disk-upload-file-panel-content">
-          {uploadFiles.map(i => {
-            return (
-              <div key={i.id} className="fa-disk-upload-file-panel-item">
-                <div className="name fa-break-word">{i.fileName}</div>
-                <Space className="fa-subtitle">
-                  <div>{FaUtils.sizeToHuman(i.loaded)}</div>
-                  <div>/</div>
-                  <div>{FaUtils.sizeToHuman(i.total)}</div>
-                  <Progress
-                    type="circle"
-                    percent={FaUtils.tryToFixed(i.progress * 100, 0)}
-                    status={i.status === 'uploading' ? 'active' : i.status === 'error' ? 'exception' : 'success'}
-                    width={20}
-                  />
-                </Space>
-                <div className="fa-subtitle" style={{ color: i.status === 'error' ? 'var(--ant-color-error, #ff4d4f)' : undefined }}>
-                  {i.status === 'success' ? '上传完成' : i.status === 'error' ? i.error || '上传失败' : '上传中'}
-                </div>
+          {uploadFiles.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无上传任务" />}
+          {uploadFiles.map((file) => (
+            <div key={file.id} className="fa-disk-upload-file-panel-item">
+              <div className="upload-info">
+                <div className="upload-name" title={file.fileName}>{file.fileName}</div>
+                <div className="upload-size">{FaUtils.sizeToHuman(file.loaded)} / {FaUtils.sizeToHuman(file.total)}</div>
               </div>
-            )
-          })}
+              <div className={`upload-status is-${file.status}`}>
+                {file.status === 'success' ? '上传完成' : file.status === 'error' ? file.error || '上传失败' : '上传中'}
+              </div>
+              <Progress
+                type="circle"
+                percent={FaUtils.tryToFixed(file.progress * 100, 0)}
+                status={file.status === 'uploading' ? 'active' : file.status === 'error' ? 'exception' : 'success'}
+                size={24}
+              />
+            </div>
+          ))}
         </div>
       )}
-    </div>
-  )
+    </section>
+  );
 }

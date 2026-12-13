@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Fa } from '@fa/ui';
 import { Disk } from '@/types';
 import './DiskLayout.scss';
@@ -83,6 +83,10 @@ export default function DiskLayout({ children }: Fa.BaseChildProps) {
     renderCount,
     addRenderCount: () => setRenderCount((i) => i + 1),
     uploadFiles,
+    clearCompletedUploads: () => {
+      uploadFileArray = uploadFileArray.filter(({ status }) => status !== 'success');
+      setUploadFiles(uploadFileArray);
+    },
     fireUploadFile: (v) => {
       const findItem = find(uploadFileArray, i => i.id === v.id);
       if (isNil(findItem)) {

@@ -19,6 +19,7 @@ export interface DiskContextProps {
   addRenderCount: () => void;
   uploadFiles: UploadFileProps[];
   fireUploadFile: (v:UploadFileProps) => void;
+  clearCompletedUploads: () => void;
 }
 
 const DiskContext: React.Context<DiskContextProps> = createContext<DiskContextProps>({} as any);

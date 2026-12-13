@@ -3,7 +3,7 @@ import { DiskContext } from '@/layout';
 import { storeFileApi } from '@/services';
 import { Disk } from '@/types';
 import { DownloadOutlined } from '@ant-design/icons';
-import { BaseTableUtils, Fa, FaUtils, useApiLoading } from '@fa/ui';
+import { BaseTableUtils, CompactSystemList, Fa, FaUtils, useApiLoading } from '@fa/ui';
 import { Button, Checkbox, Input, Modal, Pagination, Select, Space, TreeSelect } from 'antd';
 import { isNil, trim } from 'lodash';
 import { useContext, useEffect, useRef, useState } from 'react';
@@ -119,8 +119,17 @@ export default function index() {
   const loadingDir = useApiLoading([storeFileApi.getUrl('queryFilePage')]);
   const loadingDownloadZip = useApiLoading([storeFileApi.getUrl('downloadZip')]);
   const loadingRemoveBatchByIds = useApiLoading([storeFileApi.getUrl('removeBatchByIds')]);
+  const paginationProps = {
+    ...pagination,
+    size: 'small' as const,
+    showSizeChanger: true,
+    showQuickJumper: true,
+    showTotal: (total: number) => `共 ${total} 个条目`,
+    pageSizeOptions: ['10', '20', '50', '100'],
+    onChange: refreshDir,
+  };
   return (
-    <div className="fa-full-content fa-bg-white">
+    <CompactSystemList footer={viewType === 'kanban' && <Pagination {...paginationProps} style={{ marginInlineStart: 'auto' }} />}>
       <div className="fa-flex-row-center fa-p8 fa-border-b">
         <Space className="fa-flex-1">
           <StoreDirPath dirId={dirId} onClick={setDirId} />
@@ -202,13 +211,19 @@ export default function index() {
       )}
 
       {/* Dir & File List */}
-      <div>
+      <div className="fa-flex-1 fa-relative" style={{
+        display: viewType === 'list' ? 'flex' : undefined,
+        flexDirection: 'column',
+        minHeight: 0,
+        overflow: viewType === 'kanban' ? 'auto' : 'hidden',
+      }}>
         {viewType === 'list' && (
           <FileTable
             dirId={dirId}
             onRefresh={refreshDir}
             loading={loadingDir}
             dataSource={array}
+            pagination={paginationProps}
             showHeader={selectedRowKeys.length === 0}
             rowSelection={{
               selectedRowKeys: selectedRowKeys,
@@ -216,9 +231,9 @@ export default function index() {
                 setSelectedRowKeys(ks);
               },
             }}
-            onChange={(_pagination, _filters, sorter: any) => {
-              // console.log(pagination, filters, sorter, extra)
-              setSorter({ field: sorter.field, order: sorter.order });
+            onChange={(_pagination, _filters, nextSorter, { action }) => {
+              if (action !== 'sort' || Array.isArray(nextSorter)) return;
+              setSorter({ field: String(nextSorter.field ?? 'name'), order: nextSorter.order ?? 'ascend' });
             }}
             onIntoDir={(v) => setDirId(v)}
             showPath={trim(search) !== '' || tagIds.length > 0}
@@ -238,17 +253,6 @@ export default function index() {
           />
         )}
       </div>
-      <Pagination
-        current={pagination.current}
-        pageSize={pagination.pageSize}
-        total={pagination.total}
-        showSizeChanger
-        showQuickJumper
-        showTotal={(total) => `共 ${total} 个条目`}
-        pageSizeOptions={['10', '20', '50', '100']}
-        onChange={(current, pageSize) => refreshDir(current, pageSize)}
-        style={{ padding: '8px', textAlign: 'right' }}
-      />
-    </div>
+    </CompactSystemList>
   );
 }

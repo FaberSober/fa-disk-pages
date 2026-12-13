@@ -31,7 +31,7 @@ export default function StoreBucketList() {
     const { sorter } = queryParams;
     const columns: FaberTable.ColumnsProp<Disk.StoreBucket>[] = [
       { ...BaseTableUtils.genIdColumn('ID', 'id', 70, sorter), className: 'fa-system-list-number' },
-      BaseTableUtils.genEllipsisSorterColumn('库名称', 'name', 220, sorter),
+      BaseTableUtils.genEllipsisSorterColumn('库名称', 'name', undefined, sorter),
       {
         ...BaseTableUtils.genSimpleSorterColumn('总文件大小', 'size', 120, sorter),
         render: (value) => isTableEmptyValue(value) ? <TableEmptyValue /> : FaUtils.sizeToHuman(value),
@@ -45,15 +45,15 @@ export default function StoreBucketList() {
         dataIndex: 'menu',
         render: (_, r) => (
           <Space size={2}>
-            <BaseDrawer title={`${r.name} · 用户`} triggerDom={<TableActionButton>用户</TableActionButton>}>
+            <BaseDrawer title={`${r.name} · 用户`} triggerDom={<TableActionButton>用户</TableActionButton>} bodyStyle={{ padding: 0 }}>
               <BucketUserList bucketId={r.id} />
             </BaseDrawer>
             <StoreBucketModal editBtn title="编辑文件仓库" record={r} fetchFinish={fetchPageList} />
             <AuthDelBtn showIcon={false} handleDelete={() => handleDelete(r.id)} />
           </Space>
         ),
-        width: 128,
-        minWidth: 128,
+        width: 120,
+        minWidth: 120,
         fixed: 'right',
         tcRequired: true,
         tcType: 'menu',

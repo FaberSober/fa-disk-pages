@@ -16,7 +16,11 @@ class Api extends BaseTreeApi<Disk.StoreFile, number> {
     formData.append('file', file);
     formData.append('bucketId', `${bucketId}`);
     formData.append('parentId', `${parentId}`);
-    return this.postForm<Disk.StoreFile>('upload', formData, { timeout: -1, onUploadProgress: callback });
+    return this.postForm<Disk.StoreFile>('upload', formData, {
+      timeout: -1,
+      onUploadProgress: callback,
+      headers: { hideErrorMsg: '1' },
+    });
   };
 
   /** 移动到 */

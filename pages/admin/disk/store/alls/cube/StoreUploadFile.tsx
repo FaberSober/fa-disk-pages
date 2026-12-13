@@ -1,5 +1,5 @@
 import { UploadOutlined } from '@ant-design/icons';
-import { Fa, FaUtils } from '@fa/ui';
+import { Fa } from '@fa/ui';
 import { UploadFileProps } from '@features/fa-disk-pages/layout/disk/context/DiskContext';
 import { Button } from 'antd';
 import { v4 as uuidv4 } from 'uuid';
@@ -55,13 +55,11 @@ export default function StoreUploadFile({ dirId, onSuccess }: StoreUploadFilePro
         update('uploading');
       });
       if (res.status !== Fa.RES_CODE.OK || !res.data) {
-        FaUtils.showResponse(res, '上传文件');
         throw new Error(res.message || '上传文件失败');
       }
       loaded = file.size;
       progress = 1;
       update('success', undefined, res.data.name || file.name);
-      FaUtils.showResponse(res, '上传文件');
       return true;
     } catch (e: any) {
       update('error', e?.response?.data?.message || e?.message || '上传文件失败');

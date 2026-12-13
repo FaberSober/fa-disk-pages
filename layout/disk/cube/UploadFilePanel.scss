@@ -1,53 +1,98 @@
 .fa-disk-upload-file-panel {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  width: 440px;
-  background-color: var(--fa-bg-color);
+  position: fixed;
+  inset: auto 12px 12px auto;
   z-index: 999;
-
+  width: min(400px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--fa-border-color);
+  border-radius: 8px;
+  background: var(--fa-bg-color);
   box-shadow: var(--fa-box-shadow);
-  border-radius: var(--fa-border-radius);
+
+  &--collapsed {
+    width: min(320px, calc(100vw - 24px));
+  }
 }
 
 .fa-disk-upload-file-panel-title {
-  padding: 8px;
-  border-bottom: 1px solid var(--fa-border-color);
   display: flex;
-  flex-direction: row;
+  flex: none;
   align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  min-height: 36px;
+  background: var(--fa-bg-list-controls);
+  color: var(--fa-text-color);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
 
-  .title {
+  &:active {
+    cursor: grabbing;
+  }
+
+  strong {
     flex: 1;
-    font-size: 14px;
     font-weight: 600;
+  }
+
+  .drag-grip,
+  .upload-count {
+    color: var(--fa-subtitle-color);
+  }
+
+  .upload-count {
+    font-size: 12px;
   }
 }
 
 .fa-disk-upload-file-panel-content {
+  min-height: 0;
   max-height: 300px;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: auto;
+  border-top: 1px solid var(--fa-border-color);
 }
 
 .fa-disk-upload-file-panel-item {
-  padding: 8px;
-  cursor: pointer;
-  border-bottom: 1px solid var(--fa-border-color);
   display: flex;
-  flex-direction: row;
   align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--fa-border-color);
 
-  .name {
-    flex: 1;
+  &:last-child {
+    border-bottom: 0;
   }
-}
 
-.fa-disk-upload-file-panel-item:hover {
-  background-color: var(--fa-hover-bg);
-}
+  .upload-info {
+    flex: 1;
+    min-width: 0;
+  }
 
-.fa-disk-upload-file-panel-item:last-child {
-  border-bottom: none;
+  .upload-name,
+  .upload-status {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .upload-size,
+  .upload-status {
+    color: var(--fa-subtitle-color);
+    font-size: 12px;
+  }
+
+  .upload-status {
+    max-width: 36%;
+  }
+
+  .upload-status.is-error {
+    color: var(--ant-color-error, #ff4d4f);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
