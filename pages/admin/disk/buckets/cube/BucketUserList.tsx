@@ -1,9 +1,9 @@
 import { PlusOutlined } from '@ant-design/icons';
-import { AuthDelBtn, BizUserSelect, Fa, FaEnums, FaUtils, SelectedUser, useApiLoading, useDelete } from '@fa/ui';
-import { Button, Space, Table } from 'antd';
+import { AuthDelBtn, BizUserSelect, CompactListTable, CompactSystemList, Fa, FaEnums, FaUtils, type SelectedUser, useApiLoading, useDelete } from '@fa/ui';
+import { Button } from 'antd';
 import { useEffect, useState } from 'react';
 import { storeBucketUserApi } from '@/services';
-import { Disk } from '@/types';
+import type { Disk } from '@/types';
 
 export interface BucketUserListProps {
   bucketId: number;
@@ -48,34 +48,39 @@ export default function BucketUserList({ bucketId }: BucketUserListProps) {
 
   const loading = useApiLoading([storeBucketUserApi.getUrl('list')]);
   return (
-    <div>
-      <Space className="fa-mb12">
+    <CompactSystemList
+      embedded
+      aria-label="文件仓库用户"
+      toolbar={
         <BizUserSelect selectedUsers={ids} onChange={handleChangeUsers}>
           <Button icon={<PlusOutlined />} type="primary">
             新增用户
           </Button>
         </BizUserSelect>
-      </Space>
-
-      <Table
-        rowKey="id"
-        columns={[
-          { dataIndex: ['user', 'username'], title: '账户' },
-          { dataIndex: ['user', 'name'], title: '名称' },
-          { dataIndex: 'crtTime', title: '创建时间' },
-          {
-            title: '操作',
-            dataIndex: 'menu',
-            render: (_, r) => <Space>{r.type !== FaEnums.StoreBucketUserTypeEnum.CREATOR && <AuthDelBtn handleDelete={() => handleDelete(r.id)} />}</Space>,
-            width: 80,
-            fixed: 'right',
-          },
-        ]}
-        dataSource={array}
-        loading={loading}
-        pagination={false}
-        size="small"
-      />
-    </div>
+      }
+    >
+      <div style={{ flex: 1, minHeight: 0, overflow: 'auto' }}>
+        <CompactListTable
+          rowKey="id"
+          columns={[
+            { dataIndex: ['user', 'username'], title: '账户' },
+            { dataIndex: ['user', 'name'], title: '名称' },
+            { dataIndex: 'crtTime', title: '创建时间', width: 184, className: 'fa-system-list-number' },
+            {
+              title: '操作',
+              dataIndex: 'menu',
+              render: (_, r) => r.type !== FaEnums.StoreBucketUserTypeEnum.CREATOR && (
+                <AuthDelBtn showIcon={false} handleDelete={() => handleDelete(r.id)} />
+              ),
+              width: 80,
+              fixed: 'right',
+            },
+          ]}
+          dataSource={array}
+          loading={loading}
+          pagination={false}
+        />
+      </div>
+    </CompactSystemList>
   );
 }

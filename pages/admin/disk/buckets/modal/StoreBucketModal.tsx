@@ -1,10 +1,10 @@
-import { EditOutlined, PlusOutlined } from '@ant-design/icons';
-import { CommonModalProps, DragModal, Fa, FaHref, FaUtils, useApiLoading } from '@fa/ui';
+import { PlusOutlined } from '@ant-design/icons';
+import { type CommonModalProps, DragModal, Fa, FaUtils, TableActionButton, useApiLoading } from '@fa/ui';
 import { storeBucketApi } from '@features/fa-disk-pages/services';
 import { Disk } from '@features/fa-disk-pages/types';
 import { Button, Form, Input } from 'antd';
 import { get } from 'lodash';
-import { useState } from 'react';
+import { cloneElement, isValidElement, type MouseEventHandler, useState } from 'react';
 
 /**
  * STORE-库实体新增、编辑弹框
@@ -54,15 +54,20 @@ export default function StoreBucketModal({
   const loading = useApiLoading([storeBucketApi.getUrl('saveOrUpdate')]);
   return (
     <span>
-      <span onClick={showModal}>
-        {children}
-        {addBtn && (
-          <Button icon={<PlusOutlined />} type="primary">
-            新建
-          </Button>
-        )}
-        {editBtn && <FaHref icon={<EditOutlined />} text="编辑" />}
-      </span>
+      {isValidElement<{ onClick?: MouseEventHandler }>(children)
+        ? cloneElement(children, {
+            onClick: (event) => {
+              children.props.onClick?.(event);
+              if (!event.defaultPrevented) showModal();
+            },
+          })
+        : children && <Button onClick={showModal}>{children}</Button>}
+      {addBtn && (
+        <Button icon={<PlusOutlined />} type="primary" onClick={showModal}>
+          新建
+        </Button>
+      )}
+      {editBtn && <TableActionButton onClick={showModal}>编辑</TableActionButton>}
       <DragModal
         title={title}
         open={open}

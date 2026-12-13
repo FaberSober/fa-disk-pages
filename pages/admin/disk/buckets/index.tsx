@@ -1,9 +1,9 @@
-
-import React, { useContext } from 'react';
-import { SearchOutlined, UsergroupAddOutlined } from '@ant-design/icons';
+import { useContext } from 'react';
+import { SearchOutlined } from '@ant-design/icons';
 import { Button, Form, Input, Space } from 'antd';
-import { AuthDelBtn, BaseBizTable, BaseDrawer, BaseTableUtils, clearForm, FaberTable, FaHref, FaUtils, useDelete, useTableQueryParams, } from '@fa/ui';
-import { Disk } from '@/types';
+import { AuthDelBtn, BaseBizTable, BaseDrawer, BaseTableUtils, clearForm, CompactSystemList, type FaberTable, FaUtils, isTableEmptyValue, TableActionButton, TableEmptyValue, useDelete, useTableQueryParams } from '@fa/ui';
+import { SearchGrid } from '@features/fa-admin-pages/components';
+import type { Disk } from '@/types';
 import StoreBucketModal from './modal/StoreBucketModal';
 import { storeBucketApi as api } from '@/services';
 import { UserLayoutContext } from "@/layout";
@@ -11,6 +11,8 @@ import BucketUserList from "./cube/BucketUserList";
 
 const serviceName = '文件仓库';
 const biz = 'disk_store_bucket';
+const numericColumns = new Set(['size', 'fileCount', 'dirCount']);
+const timeColumns = new Set(['crtTime', 'updTime']);
 
 /**
  * STORE-库表格查询
@@ -27,12 +29,12 @@ export default function StoreBucketList() {
   /** 生成表格字段List */
   function genColumns() {
     const { sorter } = queryParams;
-    return [
-      BaseTableUtils.genIdColumn('ID', 'id', 70, sorter),
-      BaseTableUtils.genSimpleSorterColumn('库名称', 'name', undefined, sorter),
+    const columns: FaberTable.ColumnsProp<Disk.StoreBucket>[] = [
+      { ...BaseTableUtils.genIdColumn('ID', 'id', 70, sorter), className: 'fa-system-list-number' },
+      BaseTableUtils.genEllipsisSorterColumn('库名称', 'name', 220, sorter),
       {
         ...BaseTableUtils.genSimpleSorterColumn('总文件大小', 'size', 120, sorter),
-        render: (val) => FaUtils.sizeToHuman(val),
+        render: (value) => isTableEmptyValue(value) ? <TableEmptyValue /> : FaUtils.sizeToHuman(value),
       },
       BaseTableUtils.genSimpleSorterColumn('文件数量', 'fileCount', 120, sorter),
       BaseTableUtils.genSimpleSorterColumn('目录数量', 'dirCount', 120, sorter),
@@ -42,51 +44,65 @@ export default function StoreBucketList() {
         title: '操作',
         dataIndex: 'menu',
         render: (_, r) => (
-          <Space>
-            <BaseDrawer title="库用户列表" triggerDom={<FaHref icon={<UsergroupAddOutlined />} text="用户" />}>
+          <Space size={2}>
+            <BaseDrawer title={`${r.name} · 用户`} triggerDom={<TableActionButton>用户</TableActionButton>}>
               <BucketUserList bucketId={r.id} />
             </BaseDrawer>
-            <StoreBucketModal editBtn title={`编辑${serviceName}信息`} record={r} fetchFinish={fetchPageList} />
-            <AuthDelBtn handleDelete={() => handleDelete(r.id)} />
+            <StoreBucketModal editBtn title="编辑文件仓库" record={r} fetchFinish={fetchPageList} />
+            <AuthDelBtn showIcon={false} handleDelete={() => handleDelete(r.id)} />
           </Space>
         ),
-        width: 180,
+        width: 128,
+        minWidth: 128,
         fixed: 'right',
         tcRequired: true,
         tcType: 'menu',
       },
-    ] as FaberTable.ColumnsProp<Disk.StoreBucket>[];
+    ];
+    return columns.map((column) => {
+      const key = column.dataIndex;
+      if (typeof key !== 'string' || (!numericColumns.has(key) && !timeColumns.has(key))) return column;
+      return {
+        ...column,
+        className: 'fa-system-list-number',
+        width: timeColumns.has(key) ? 184 : column.width,
+        align: numericColumns.has(key) ? 'right' : column.align,
+      };
+    });
   }
 
   return (
-    <div className="fa-full-content-p12 fa-flex-column fa-content">
-      <div style={{ display: 'flex', alignItems: 'center', position: 'relative', padding: 8 }}>
-        <div className="fa-h3">{serviceName}</div>
-        <div className="fa-table-subtitle">
-          <span>展示本账户创建的库列表</span>
-        </div>
-        <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>
-          <Form form={form} layout="inline" onFinish={setFormValues}>
-            <Form.Item name="name" label="名称">
-              <Input placeholder="请输入仓库名称" />
-            </Form.Item>
-          </Form>
-
-          <Space>
-            <Button onClick={() => form.submit()} loading={loading} icon={<SearchOutlined />}>
-              查询
-            </Button>
-            <Button onClick={() => clearForm(form)}>
-              重置
-            </Button>
-            <StoreBucketModal addBtn title={`新增${serviceName}信息`} fetchFinish={fetchPageList} />
-          </Space>
-        </div>
-      </div>
-
+    <CompactSystemList
+      title="我创建的文件仓库"
+      query={
+        <SearchGrid
+          form={form}
+          layout="inline"
+          labelCol={{}}
+          colon={false}
+          className="fa-system-list-query"
+          onFinish={setFormValues}
+          btns={
+            <>
+              <Button type="primary" htmlType="submit" loading={loading} icon={<SearchOutlined />}>查询</Button>
+              <Button onClick={() => clearForm(form)}>重置</Button>
+            </>
+          }
+        >
+          <Form.Item name="name" label="库名称">
+            <Input placeholder="请输入仓库名称" allowClear />
+          </Form.Item>
+        </SearchGrid>
+      }
+    >
       <BaseBizTable
         rowKey="id"
         biz={biz}
+        className="fa-system-list-table"
+        scrollbarPosition="bottom"
+        columnConfigInToolbar
+        showCheckbox={list.length > 0}
+        topBtns={<StoreBucketModal addBtn title="新建文件仓库" fetchFinish={fetchPageList} />}
         columns={genColumns()}
         pagination={paginationProps}
         loading={loading}
@@ -97,6 +113,6 @@ export default function StoreBucketList() {
         onSceneChange={(v) => setSceneId(v)}
         onConditionChange={(cL) => setConditionList(cL)}
       />
-    </div>
+    </CompactSystemList>
   );
 }
