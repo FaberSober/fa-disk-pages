@@ -116,16 +116,6 @@
   color: var(--primary-color);
 }
 
-.fa-disk-grid-context-menu.contexify {
-  --contexify-menu-bgColor: var(--fa-bg-elevated);
-  --contexify-item-color: var(--fa-text-color);
-  --contexify-activeItem-color: var(--fa-text-color);
-  --contexify-activeItem-bgColor: var(--fa-primary-selection-bg);
-  --contexify-separator-color: var(--fa-border-color);
-
-  border: 1px solid var(--fa-border-color);
-}
-
 @property --fa-disk-tag-color {
   syntax: '<color>';
   inherits: false;

@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { Disk } from '@/types';
-import { Checkbox, Empty, Modal } from 'antd';
+import { Checkbox, Dropdown, Empty, Modal } from 'antd';
 import useKeyboardJs from 'react-use/lib/useKeyboardJs';
-import { Item, ItemParams, Menu, useContextMenu } from 'react-contexify';
 import { CheckOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { storeFileApi } from '@/services';
 import { Fa, FaUtils } from "@fa/ui";
@@ -21,7 +20,6 @@ export interface FileGridProps {
   onIntoDir: (dirId: number) => void;
 }
 
-const MENU_ID = 'file-grid-menu';
 /**
  * @author xu.pengfei
  * @date 2022/12/29 14:22
@@ -73,27 +71,6 @@ export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelec
     });
   }
 
-  const { show } = useContextMenu({
-    id: MENU_ID,
-  });
-
-  function handleContextMenu(event: any, props: Disk.StoreFile) {
-    show({ event, props });
-  }
-
-  const handleItemClick = ({ id, props }: ItemParams) => {
-    const item = props as Disk.StoreFile;
-    switch (id) {
-      case 'rename':
-        setEdit(item);
-        setOpen(true);
-        break;
-      case 'del':
-        handleDelete(selectedRowKeys.includes(item.id) ? selectedRowKeys : [item.id]);
-        break;
-    }
-  };
-
   return (
     <div>
       {showHeader && (
@@ -114,41 +91,44 @@ export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelec
         {files.map((i) => {
           const sel = selectedRowKeys.indexOf(i.id) > -1;
           return (
-            <button
+            <Dropdown
               key={i.id}
-              type="button"
-              className={`fa-disk-grid-item${sel ? ' is-selected' : ''}`}
-              aria-pressed={sel}
-              title={i.name}
-              onClick={() => handleClickItem(i)}
-              onKeyDown={(event) => { if (i.dir && event.key === 'Enter') { event.preventDefault(); onIntoDir(i.id); } }}
-              onDoubleClick={() => {
-                if (i.dir) onIntoDir(i.id);
+              trigger={['contextMenu']}
+              menu={{
+                items: [
+                  selectedRowKeys.length === 1 ? { key: 'rename', icon: <EditOutlined />, label: '重命名' } : null,
+                  { key: 'del', icon: <DeleteOutlined />, label: '删除', danger: true },
+                ],
+                onClick: ({ key }) => {
+                  if (key === 'rename') {
+                    setEdit(i);
+                    setOpen(true);
+                  } else if (key === 'del') {
+                    handleDelete(sel ? selectedRowKeys : [i.id]);
+                  }
+                },
               }}
-              onContextMenu={(e) => handleContextMenu(e, i)}
             >
-              {sel && <CheckOutlined className="fa-disk-grid-selected-icon" />}
-              <FileTypeIcon name={i.name} directory={i.dir} />
-              <span className="fa-disk-grid-item-name">{i.name}</span>
-              <span className="fa-disk-grid-item-size">{i.dir ? `${i.size} 项` : FaUtils.sizeToHuman(i.size)}</span>
-            </button>
+              <button
+                type="button"
+                className={`fa-disk-grid-item${sel ? ' is-selected' : ''}`}
+                aria-pressed={sel}
+                title={i.name}
+                onClick={() => handleClickItem(i)}
+                onKeyDown={(event) => { if (i.dir && event.key === 'Enter') { event.preventDefault(); onIntoDir(i.id); } }}
+                onDoubleClick={() => {
+                  if (i.dir) onIntoDir(i.id);
+                }}
+              >
+                {sel && <CheckOutlined className="fa-disk-grid-selected-icon" />}
+                <FileTypeIcon name={i.name} directory={i.dir} />
+                <span className="fa-disk-grid-item-name">{i.name}</span>
+                <span className="fa-disk-grid-item-size">{i.dir ? `${i.size} 项` : FaUtils.sizeToHuman(i.size)}</span>
+              </button>
+            </Dropdown>
           );
         })}
       </div>
-
-      {/* context menu */}
-      <Menu id={MENU_ID} className="fa-disk-grid-context-menu">
-        {selectedRowKeys.length === 1 && (
-          <Item id="rename" onClick={handleItemClick}>
-            <EditOutlined style={{ width: 16 }} /> 重命名
-          </Item>
-        )}
-        <Item id="del" onClick={handleItemClick}>
-          <span style={{ color: 'var(--ant-color-error, #ff4d4f)' }}>
-            <DeleteOutlined style={{ width: 16 }} /> 删除
-          </span>
-        </Item>
-      </Menu>
 
       {/* rename */}
       {open && (
