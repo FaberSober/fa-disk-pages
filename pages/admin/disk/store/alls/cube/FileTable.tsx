@@ -5,7 +5,7 @@ import { Drawer, Space, TableProps, Tag } from "antd";
 import { BaseBizTable, Fa, FaHref, FaUtils, type FaberTable, TableTextCell } from "@fa/ui";
 import { storeFileApi, storeFileTagApi } from "@/services";
 import { FileTypeIcon } from "@/components";
-import { isDiskPdf, useDiskPreview } from './useDiskPreview';
+import { isPreviewDocument, useDiskPreview } from './useDiskPreview';
 import StoreDirModal from "../modal/StoreDirModal";
 import FileSaveDetail from "./FileSaveDetail";
 
@@ -125,7 +125,7 @@ export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...pr
       render: (_, r: Disk.StoreFile) => {
         return (
           <Space>
-            {isDiskPdf(r) && <FaHref text="预览" onClick={() => preview(r)} />}
+            {isPreviewDocument(r) && <FaHref text="预览" onClick={() => preview(r)} />}
             <StoreDirModal record={r} dirId={dirId} title="重命名" fetchFinish={onRefresh}>
               <FaHref text="重命名"/>
             </StoreDirModal>
@@ -133,7 +133,7 @@ export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...pr
           </Space>
         )
       },
-      width: 168,
+      width: 136,
       fixed: 'right',
     },
   ];

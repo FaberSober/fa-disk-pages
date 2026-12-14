@@ -1,9 +1,11 @@
+import { supportsPreview } from '@features/fa-admin-pages/components/file/previewKind';
 import { MenuLayoutContext } from '@features/fa-admin-pages/layout';
 import type { Disk } from '@features/fa-disk-pages/types';
 import { useContext } from 'react';
 
-export function isDiskPdf(file: Disk.StoreFile) {
-  return !file.dir && (file.type?.toLowerCase() === 'pdf' || /[.]pdf$/i.test(file.name));
+export function isPreviewDocument(file: Disk.StoreFile) {
+  const ext = file.type || file.name.split('.').pop() || '';
+  return !file.dir && supportsPreview(ext);
 }
 
 export function useDiskPreview() {

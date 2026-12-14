@@ -5,7 +5,7 @@ import { CheckOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { storeFileApi } from '@/services';
 import { Fa, FaUtils } from "@fa/ui";
 import { FileTypeIcon } from '@/components';
-import { isDiskPdf, useDiskPreview } from './useDiskPreview';
+import { isPreviewDocument, useDiskPreview } from './useDiskPreview';
 import StoreDirModal from '../modal/StoreDirModal';
 
 
@@ -95,7 +95,7 @@ export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelec
               trigger={['contextMenu']}
               menu={{
                 items: [
-                  isDiskPdf(i) ? { key: 'preview', label: '预览' } : null,
+                  isPreviewDocument(i) ? { key: 'preview', label: '预览' } : null,
                   selectedRowKeys.length === 1 ? { key: 'rename', icon: <EditOutlined />, label: '重命名' } : null,
                   { key: 'del', icon: <DeleteOutlined />, label: '删除', danger: true },
                 ],
@@ -120,7 +120,7 @@ export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelec
                 onKeyDown={(event) => { if (i.dir && event.key === 'Enter') { event.preventDefault(); onIntoDir(i.id); } }}
                 onDoubleClick={() => {
                   if (i.dir) onIntoDir(i.id);
-                  else if (isDiskPdf(i)) preview(i);
+                  else if (isPreviewDocument(i)) preview(i);
                 }}
               >
                 {sel && <CheckOutlined className="fa-disk-grid-selected-icon" />}
