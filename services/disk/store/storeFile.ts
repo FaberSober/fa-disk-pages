@@ -1,4 +1,4 @@
-import { BaseTreeApi, Fa, type FilePreviewResource } from '@fa/ui';
+import { BaseTreeApi, Fa, type FilePreviewResource, getToken, getTnCorpId, getTnTenantId } from '@fa/ui';
 import { GATE_APP } from '@/configs';
 import { Disk } from '@/types';
 
@@ -6,6 +6,17 @@ import { Disk } from '@/types';
 class Api extends BaseTreeApi<Disk.StoreFile, number> {
   /** 根据已授权的网盘文件记录创建短时访问资源 */
   createAccessResource = (storeFileId: number): Promise<Fa.Ret<FilePreviewResource>> => this.post(`accessResource/${storeFileId}`, {});
+
+  getPreviewResource = async (id: string, signal: AbortSignal): Promise<FilePreviewResource> => {
+    const context = () => JSON.stringify([getToken(), getTnCorpId(), getTnTenantId()]);
+    const initial = context();
+    const { data } = await this.post<FilePreviewResource>(`previewResource/${id}`, {}, {
+      signal,
+      headers: { hideErrorMsg: '1' },
+    });
+    if (signal.aborted || context() !== initial) throw new Error('登录或租户已切换，请重新打开文件');
+    return data;
+  };
 
   /** 批量下载 */
   downloadZip = (ids: number[]): Promise<undefined> => this.download('downloadZip', ids);
