@@ -1,17 +1,18 @@
-import React, { useState } from 'react';
+import type React from 'react';
 import { Disk } from "@/types";
 import { isNil, trim } from "lodash";
-import { Drawer, Space, TableProps, Tag } from "antd";
-import { BaseBizTable, Fa, FaHref, FaUtils, type FaberTable, TableTextCell } from "@fa/ui";
-import { storeFileApi, storeFileTagApi } from "@/services";
+import { TableProps, Tag } from "antd";
+import { BaseBizTable, Fa, FaUtils, type FaberTable, TableTextCell } from "@fa/ui";
+import { storeFileTagApi } from "@/services";
 import { FileTypeIcon } from "@/components";
-import { isPreviewDocument, useDiskPreview } from './useDiskPreview';
-import StoreDirModal from "../modal/StoreDirModal";
-import FileSaveDetail from "./FileSaveDetail";
+import FileRename, { type RenameProps } from './FileRename';
 
 
-export interface FileTableProps extends Omit<TableProps<Disk.StoreFile>, 'columns'> {
-  dirId: number;
+const selectionWidth = 38;
+
+export interface FileTableProps extends RenameProps, Omit<TableProps<Disk.StoreFile>, 'columns'> {
+  previewListWidth?: number;
+  preview: (file: Disk.StoreFile) => void;
   onRefresh: () => void;
   onIntoDir: (dirId:number) => void;
   showPath?: boolean;
@@ -21,11 +22,7 @@ export interface FileTableProps extends Omit<TableProps<Disk.StoreFile>, 'column
  * @author xu.pengfei
  * @date 2022/12/29 14:09
  */
-export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...props }: FileTableProps) {
-  const preview = useDiskPreview();
-  const [viewItem, setViewItem] = useState<Disk.StoreFile>();
-
-
+export default function FileTable({ previewListWidth, editingId, onRename, onRenamed, preview, onRefresh, onIntoDir, showPath, ...props }: FileTableProps) {
   function handleRemoveTagLink(linkId: number, event: React.MouseEvent<HTMLElement>) {
     event.preventDefault();
     storeFileTagApi.remove(linkId).then(res => {
@@ -34,61 +31,52 @@ export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...pr
     })
   }
 
-  function handleViewFile(i: Disk.StoreFile) {
-    if (!i.dir) {
-      setViewItem(i)
-    }
-  }
-
-  function handleDownload(i: Disk.StoreFile) {
-    const tab = window.open("about:blank", "_blank");
-    storeFileApi.createAccessResource(i.id).then(res => {
-      if (res.data?.downloadUrl) {
-        const url = new URL(res.data.downloadUrl, window.location.origin);
-        if (tab) tab.location.href = url.toString();
-        else window.location.href = url.toString();
-      } else {
-        tab?.close();
-        FaUtils.showResponse(res, '下载文件');
-      }
-    }).catch(() => tab?.close());
-  }
-
+  const split = previewListWidth !== undefined;
+  const width = previewListWidth ?? Infinity;
   const columns: FaberTable.ColumnsProp<Disk.StoreFile>[] = [
     {
       dataIndex: 'name',
       title: '文件名',
-      width: 260,
+      // 文件名列吸收剩余空间，避免表格拉伸复选框列。
       sorter: true,
       render: (_, r: Disk.StoreFile) => {
+        const icon = <FileTypeIcon name={r.name} directory={r.dir} />;
+        if (editingId === r.id) {
+          return (
+            <div className="fa-flex-row-center fa-disk-table-file">
+              {icon}
+              <FileRename file={r} onRename={onRename} onRenamed={onRenamed} />
+            </div>
+          );
+        }
         return (
-          <div className="fa-flex-row-center fa-disk-table-file">
-            <FileTypeIcon name={r.name} directory={r.dir} />
-            <button
-              type="button"
-              className="fa-disk-list-item-name"
-              onClick={() => r.dir ? onIntoDir(r.id) : handleViewFile(r)}
-            >
+          <button
+            type="button"
+            className="fa-flex-row-center fa-disk-table-file fa-disk-list-item-name"
+            onClick={() => r.dir ? onIntoDir(r.id) : preview(r)}
+          >
+            {icon}
+            <span style={{ flex: 1, minWidth: 0 }}>
               <TableTextCell value={r.name} />
               {showPath && <span className="fa-disk-list-item-path">{trim(r.fullPath).split(",").map(i => i.replaceAll('#', '')).join('/')}</span>}
-            </button>
-          </div>
+            </span>
+          </button>
         );
       },
     },
     {
       dataIndex: 'tags',
       title: '标签',
-      width: 300,
+      width: split ? Math.min(300, Math.floor(width * 0.24)) : 300,
       render: (_, record) => {
         if (isNil(record.tags)) return null;
         return (
-          <div className="fa-flex-row-center">
+          <div className="fa-flex-row-center" style={split ? { flexWrap: 'wrap', overflowWrap: 'anywhere' } : undefined}>
             {record.tags.map(i => (
               <Tag
                 key={i.id}
                 className="fa-disk-file-tag"
-                style={{ '--fa-disk-tag-color': i.color } as React.CSSProperties}
+                style={{ '--fa-disk-tag-color': i.color, ...(split && { maxWidth: '100%', whiteSpace: 'normal' }) } as React.CSSProperties}
                 closable
                 onClose={(event) => handleRemoveTagLink(i.id, event)}
               >{i.name}</Tag>
@@ -116,46 +104,31 @@ export default function FileTable({ dirId, onRefresh, onIntoDir, showPath, ...pr
       width: 160,
       sorter: true,
     },
-    {
-      title: '操作',
-      dataIndex: 'menu',
-      tcType: 'menu',
-      className: 'fa-system-list-operation',
-      align: 'right',
-      render: (_, r: Disk.StoreFile) => {
-        return (
-          <Space>
-            {isPreviewDocument(r) && <FaHref text="预览" onClick={() => preview(r)} />}
-            <StoreDirModal record={r} dirId={dirId} title="重命名" fetchFinish={onRefresh}>
-              <FaHref text="重命名"/>
-            </StoreDirModal>
-            <FaHref text="下载" onClick={() => handleDownload(r)}/>
-          </Space>
-        )
-      },
-      width: 136,
-      fixed: 'right',
-    },
   ];
 
-  return (
-    <>
-      <BaseBizTable
-        biz="disk_store_file"
-        refreshList={onRefresh}
-        rowKey="id"
-        columns={columns.map((column) => ({ ...column, tcChecked: true }))}
-        className="fa-system-list-table"
-        scrollbarPosition="bottom"
-        showTopDiv={false}
-        showTableColConfigBtn={false}
-        size="small"
-        {...props}
-      />
+  const visibleColumns = columns.filter(({ dataIndex }) => {
+    if (dataIndex === 'crtName') return width >= 820;
+    if (dataIndex === 'crtTime') return width >= 680;
+    if (dataIndex === 'tags') return width >= 480;
+    if (dataIndex === 'size') return width >= 300;
+    return true;
+  });
 
-      <Drawer title="查看文件详情" size={800} open={viewItem !== undefined} onClose={() => setViewItem(undefined)}>
-        {viewItem && <FileSaveDetail id={viewItem.id} />}
-      </Drawer>
-    </>
+  return (
+    <BaseBizTable
+      biz="disk_store_file"
+      refreshList={onRefresh}
+      rowKey="id"
+      columns={visibleColumns.map((column) => ({ ...column, tcChecked: true }))}
+      className="fa-system-list-table"
+      scrollbarPosition="bottom"
+      showTopDiv={false}
+      showTableColConfigBtn={false}
+      size="small"
+      {...props}
+      scroll={{ ...props.scroll, x: split ? '100%' : selectionWidth + columns.reduce((sum, col) => sum + (Number(col.width) || 260), 0) }}
+      pagination={width < 560 && props.pagination ? { ...props.pagination, simple: true, showQuickJumper: false, showSizeChanger: false, showTotal: undefined } : props.pagination}
+      rowSelection={props.rowSelection && { ...props.rowSelection, columnWidth: selectionWidth }}
+    />
   )
 }

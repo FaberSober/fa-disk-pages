@@ -2,7 +2,7 @@ import { CheckCircleFilled, DownOutlined, HolderOutlined, UpOutlined, UploadOutl
 import { FaUtils } from '@fa/ui';
 import DiskContext from '@features/fa-disk-pages/layout/disk/context/DiskContext';
 import { FileTypeIcon } from '@/components';
-import { Button, Empty, Progress } from 'antd';
+import { Button, Progress } from 'antd';
 import { type PointerEvent, useContext, useEffect, useRef, useState } from 'react';
 import './UploadFilePanel.scss';
 
@@ -74,7 +74,7 @@ export default function UploadFilePanel() {
       >
         <HolderOutlined className="drag-grip" />
         <UploadOutlined />
-        <strong>上传文件列表{uploadFiles.length > 0 && <span className="upload-count">（{uploadFiles.length}）</span>}</strong>
+        <strong>上传文件列表<span className="upload-count">（{uploadFiles.length}）</span></strong>
         {uploadingCount > 0 && <span className="upload-count">{uploadingCount} 项上传中</span>}
         {completedCount > 0 && (
           <Button type="text" size="small" onClick={clearCompletedUploads}>清除已完成</Button>
@@ -93,7 +93,6 @@ export default function UploadFilePanel() {
       {expand && (
         <>
         <div className="fa-disk-upload-file-panel-content">
-          {uploadFiles.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无上传任务" />}
           {uploadFiles.map((file) => (
             <div key={file.id} className={`fa-disk-upload-file-panel-item is-${file.status}`}>
               <FileTypeIcon name={file.fileName} />
@@ -115,12 +114,10 @@ export default function UploadFilePanel() {
             </div>
           ))}
         </div>
-        {uploadFiles.length > 0 && (
-          <footer className="fa-disk-upload-file-panel-footer">
-            <span>已完成 {completedCount} / {uploadFiles.length} 项</span>
-            <span>{FaUtils.sizeToHuman(uploadFiles.reduce((total, file) => total + file.total, 0))}</span>
-          </footer>
-        )}
+        <footer className="fa-disk-upload-file-panel-footer">
+          <span>已完成 {completedCount} / {uploadFiles.length} 项</span>
+          <span>{FaUtils.sizeToHuman(uploadFiles.reduce((total, file) => total + file.total, 0))}</span>
+        </footer>
         </>
       )}
     </section>

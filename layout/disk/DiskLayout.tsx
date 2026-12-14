@@ -107,7 +107,7 @@ export default function DiskLayout({ children }: Fa.BaseChildProps) {
     <DiskContext.Provider value={contextValue}>
       {children}
 
-      <UploadFilePanel />
+      {uploadFiles.length > 0 && <UploadFilePanel />}
       {/* TODO 展示正在上传的文件列表 */}
       {/*<div className="fa-disk-info-div">*/}
       {/*  <div className="fa-disk-title-div">*/}

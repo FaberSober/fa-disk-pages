@@ -2,12 +2,13 @@ import { UploadOutlined } from '@ant-design/icons';
 import { Fa, FaUtils } from '@fa/ui';
 import { UploadFileProps } from '@features/fa-disk-pages/layout/disk/context/DiskContext';
 import { Button } from 'antd';
-import { useContext, useRef } from 'react';
+import { useContext, useRef, type Ref } from 'react';
 import { DiskContext } from '@/layout';
 import { storeFileApi } from '@/services';
 
 export interface StoreUploadFileProps {
   dirId: number;
+  buttonRef?: Ref<HTMLButtonElement>;
   onSuccess?: () => void;
 }
 
@@ -15,7 +16,7 @@ export interface StoreUploadFileProps {
  * @author xu.pengfei
  * @date 2022/12/26 14:21
  */
-export default function StoreUploadFile({ dirId, onSuccess }: StoreUploadFileProps) {
+export default function StoreUploadFile({ dirId, onSuccess, buttonRef }: StoreUploadFileProps) {
   const inputRef = useRef<any>(null);
 
   const { bucket, fireUploadFile } = useContext(DiskContext);
@@ -75,7 +76,7 @@ export default function StoreUploadFile({ dirId, onSuccess }: StoreUploadFilePro
   return (
     <div>
       <input ref={inputRef} multiple type="file" onChange={handleInputFileChange} style={{ display: 'none' }} />
-      <Button type="primary" icon={<UploadOutlined />} onClick={triggerClick}>上传文件</Button>
+      <Button ref={buttonRef} type="primary" icon={<UploadOutlined />} onClick={triggerClick}>上传文件</Button>
     </div>
   )
 }

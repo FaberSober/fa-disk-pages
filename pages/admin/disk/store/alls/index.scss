@@ -94,7 +94,7 @@
 }
 
 .fa-disk-list-item-name {
-  flex: 1;
+  width: 100%;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -135,5 +135,47 @@
     &:focus-visible {
       opacity: 1;
     }
+  }
+}
+
+.fa-disk-preview {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--fa-bg-color);
+
+  overflow: hidden;
+
+  > header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px 4px 12px;
+    border-bottom: 1px solid var(--fa-border-color);
+    background: var(--fa-bg-list-controls);
+
+    strong {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &-body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+
+    iframe {
+      display: block;
+    }
+  }
+
+  &-details {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
   }
 }

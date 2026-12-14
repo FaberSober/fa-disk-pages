@@ -1,22 +1,19 @@
-import { type MouseEvent, useState } from 'react';
-import { Disk } from '@/types';
-import { Checkbox, Dropdown, Empty, Modal } from 'antd';
-import { CheckOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
-import { storeFileApi } from '@/services';
-import { Fa, FaUtils } from "@fa/ui";
+import type { MouseEvent } from 'react';
+import type { Disk } from '@/types';
+import { Checkbox, Empty } from 'antd';
+import { CheckOutlined } from '@ant-design/icons';
+import { FaUtils } from '@fa/ui';
 import { FileTypeIcon } from '@/components';
-import { isPreviewDocument, useDiskPreview } from './useDiskPreview';
-import StoreDirModal from '../modal/StoreDirModal';
+import { isPreviewDocument } from './useDiskPreview';
+import FileRename, { type RenameProps } from './FileRename';
 
-
-export interface FileGridProps {
-  dirId: number;
+export interface FileGridProps extends RenameProps {
+  preview: (file: Disk.StoreFile) => void;
   files: Disk.StoreFile[];
   total?: number;
   selectedRowKeys: number[]; // 选中的ids
   onSelectedChange: (rowKeys: number[]) => void;
   showHeader: boolean;
-  onRefresh: () => void;
   onIntoDir: (dirId: number) => void;
 }
 
@@ -24,12 +21,7 @@ export interface FileGridProps {
  * @author xu.pengfei
  * @date 2022/12/29 14:22
  */
-export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelectedChange, showHeader, onRefresh, onIntoDir }: FileGridProps) {
-  const preview = useDiskPreview();
-
-  const [edit, setEdit] = useState<Disk.StoreFile>();
-  const [open, setOpen] = useState<boolean>(false);
-
+export default function FileGrid({ editingId, onRename, onRenamed, preview, files, total, selectedRowKeys, onSelectedChange, showHeader, onIntoDir }: FileGridProps) {
   function handleChangeAll() {
     if (selectedRowKeys.length === files.length) {
       onSelectedChange([]);
@@ -48,26 +40,6 @@ export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelec
     } else {
       onSelectedChange([item.id]);
     }
-  }
-
-  function handleDelete(fileIds: number[]) {
-    if (fileIds.length === 0) return;
-
-    Modal.confirm({
-      title: '删除',
-      content: fileIds.length === 1 ? '确认删除该条数据？' : `确认删除勾选中的 ${fileIds.length} 条数据？`,
-      okText: '删除',
-      okType: 'danger',
-      onOk: async (close) => {
-        storeFileApi.removeBatchByIds(fileIds).then((res) => {
-          FaUtils.showResponse(res, '删除');
-          if (res?.status === Fa.RES_CODE.OK) {
-            onRefresh();
-            close();
-          }
-        });
-      },
-    });
   }
 
   return (
@@ -89,64 +61,38 @@ export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelec
       <div className="fa-disk-file-grid">
         {files.map((i) => {
           const sel = selectedRowKeys.indexOf(i.id) > -1;
+          if (editingId === i.id) {
+            return (
+              <div key={i.id} data-row-key={i.id} className="fa-disk-grid-item is-selected">
+                <FileTypeIcon name={i.name} directory={i.dir} />
+                <FileRename file={i} onRename={onRename} onRenamed={onRenamed} />
+                <span className="fa-disk-grid-item-size">{i.dir ? `${i.size} 项` : FaUtils.sizeToHuman(i.size)}</span>
+              </div>
+            );
+          }
           return (
-            <Dropdown
+            <button
               key={i.id}
-              trigger={['contextMenu']}
-              menu={{
-                items: [
-                  isPreviewDocument(i) ? { key: 'preview', label: '预览' } : null,
-                  selectedRowKeys.length === 1 ? { key: 'rename', icon: <EditOutlined />, label: '重命名' } : null,
-                  { key: 'del', icon: <DeleteOutlined />, label: '删除', danger: true },
-                ],
-                onClick: ({ key }) => {
-                  if (key === 'preview') {
-                    preview(i);
-                  } else if (key === 'rename') {
-                    setEdit(i);
-                    setOpen(true);
-                  } else if (key === 'del') {
-                    handleDelete(sel ? selectedRowKeys : [i.id]);
-                  }
-                },
+              data-row-key={i.id}
+              type="button"
+              className={`fa-disk-grid-item${sel ? ' is-selected' : ''}`}
+              aria-pressed={sel}
+              title={i.name}
+              onClick={(event) => handleClickItem(event, i)}
+              onKeyDown={(event) => { if (i.dir && event.key === 'Enter') { event.preventDefault(); onIntoDir(i.id); } }}
+              onDoubleClick={() => {
+                if (i.dir) onIntoDir(i.id);
+                else if (isPreviewDocument(i)) preview(i);
               }}
             >
-              <button
-                type="button"
-                className={`fa-disk-grid-item${sel ? ' is-selected' : ''}`}
-                aria-pressed={sel}
-                title={i.name}
-                onClick={(event) => handleClickItem(event, i)}
-                onKeyDown={(event) => { if (i.dir && event.key === 'Enter') { event.preventDefault(); onIntoDir(i.id); } }}
-                onDoubleClick={() => {
-                  if (i.dir) onIntoDir(i.id);
-                  else if (isPreviewDocument(i)) preview(i);
-                }}
-              >
-                {sel && <CheckOutlined className="fa-disk-grid-selected-icon" />}
-                <FileTypeIcon name={i.name} directory={i.dir} />
-                <span className="fa-disk-grid-item-name">{i.name}</span>
-                <span className="fa-disk-grid-item-size">{i.dir ? `${i.size} 项` : FaUtils.sizeToHuman(i.size)}</span>
-              </button>
-            </Dropdown>
+              {sel && <CheckOutlined className="fa-disk-grid-selected-icon" />}
+              <FileTypeIcon name={i.name} directory={i.dir} />
+              <span className="fa-disk-grid-item-name">{i.name}</span>
+              <span className="fa-disk-grid-item-size">{i.dir ? `${i.size} 项` : FaUtils.sizeToHuman(i.size)}</span>
+            </button>
           );
         })}
       </div>
-
-      {/* rename */}
-      {open && (
-        <StoreDirModal
-          record={edit}
-          dirId={dirId}
-          title="重命名"
-          fetchFinish={() => {
-            onRefresh();
-            setOpen(false);
-          }}
-          open={open}
-          onCancel={() => setOpen(false)}
-        />
-      )}
     </div>
   );
 }

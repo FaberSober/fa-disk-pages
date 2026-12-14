@@ -1,17 +1,26 @@
 import { supportsPreview } from '@features/fa-admin-pages/components/file/previewKind';
-import { MenuLayoutContext } from '@features/fa-admin-pages/layout';
 import type { Disk } from '@features/fa-disk-pages/types';
-import { useContext } from 'react';
+import { useEffect, useState } from 'react';
 
 export function isPreviewDocument(file: Disk.StoreFile) {
   const ext = file.type || file.name.split('.').pop() || '';
   return !file.dir && supportsPreview(ext);
 }
 
-export function useDiskPreview() {
-  const { addTab } = useContext(MenuLayoutContext);
-  return (file: Disk.StoreFile) => {
-    const path = `/admin/disk/doc/view/${file.id}`;
-    addTab({ key: path, path, name: file.name, type: 'inner', closeable: true });
+export function useDiskPreview(files: Disk.StoreFile[]) {
+  const [panel, setPanel] = useState<{ file: Disk.StoreFile; preview: boolean }>();
+  useEffect(() => {
+    setPanel(current => {
+      if (!current) return current;
+      const file = files.find(item => item.id === current.file.id);
+      return file && { file, preview: current.preview && isPreviewDocument(file) };
+    });
+  }, [files]);
+
+  return {
+    panel,
+    preview: (file: Disk.StoreFile) => setPanel({ file, preview: isPreviewDocument(file) }),
+    showDetail: (file: Disk.StoreFile) => setPanel({ file, preview: false }),
+    close: () => setPanel(undefined),
   };
 }

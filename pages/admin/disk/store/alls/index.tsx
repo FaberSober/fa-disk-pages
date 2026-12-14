@@ -1,14 +1,18 @@
+import { FaFileView } from '@features/fa-admin-pages/components/file';
 import { StoreTagTreeSelect } from "@/components";
 import { DiskContext } from '@/layout';
 import { storeFileApi } from '@/services';
 import { Disk } from '@/types';
-import { DownloadOutlined, PlusOutlined } from '@ant-design/icons';
+import { CloseOutlined, DownloadOutlined, PlusOutlined } from '@ant-design/icons';
 import { BaseTableUtils, CompactSystemList, Fa, FaUtils, useApiLoading } from '@fa/ui';
-import { Button, Checkbox, Input, Modal, Pagination, Select, Space, TreeSelect } from 'antd';
+import { Button, Checkbox, Input, Modal, Pagination, Select, Space, Splitter, TreeSelect } from 'antd';
 import { isNil, trim } from 'lodash';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { useLocalStorageState } from 'ahooks';
+import { useLocalStorageState, useSize } from 'ahooks';
 import { FileGrid, FileTable, StoreDirPath, StoreUploadFile, ViewTypeToggle } from './cube';
+import FileContextMenu from './cube/FileContextMenu';
+import FileSaveDetail from './cube/FileSaveDetail';
+import { useDiskPreview } from './cube/useDiskPreview';
 import './index.scss';
 import { StoreDirModal, StoreFileCopyToModal, StoreFileMoveToModal, StoreFileTagsModal } from './modal';
 
@@ -31,9 +35,20 @@ export default function index() {
   const [tagIds, setTagIds] = useState<number[]>([]); // 标签搜索-选中标签
   const [sorter, setSorter] = useState<Fa.Sorter>({ field: 'name', order: 'ascend' }); // 排序-字段
   const [pagination, setPagination] = useState({ current: 1, pageSize: 20, total: 0 });
+  const [reloadContainer, setReloadContainer] = useState<HTMLSpanElement | null>(null);
+  const { panel, preview, showDetail, close } = useDiskPreview(array);
+  const listRef = useRef<HTMLDivElement>(null);
+  const listSize = useSize(listRef);
+  const [dragWidth, setDragWidth] = useState<number>();
+  const [previewWidth = 48, setPreviewWidth] = useLocalStorageState<number>('disk.store.alls.previewWidthPercent', { defaultValue: 48 });
+  const [editingId, setEditingId] = useState<number>();
+  const [dialog, setDialog] = useState<'tags' | 'move' | 'copy'>();
+  const createRef = useRef<HTMLButtonElement>(null);
+  const uploadRef = useRef<HTMLButtonElement>(null);
   const requestIdRef = useRef(0);
 
   useEffect(() => {
+    close();
     if (dirId !== Fa.Constant.TREE_SUPER_ROOT_ID) {
       setDirId(Fa.Constant.TREE_SUPER_ROOT_ID);
     } else {
@@ -46,6 +61,10 @@ export default function index() {
   }, [bucket]);
 
   useEffect(() => {
+    close();
+  }, [dirId]);
+
+  useEffect(() => {
     refreshDir(1);
   }, [dirId, tagQueryType, tagIds, sorter, recursive]);
 
@@ -56,6 +75,8 @@ export default function index() {
   async function refreshDir(current = 1, pageSize = pagination.pageSize) {
     const requestId = ++requestIdRef.current;
     setSelectedRowKeys([]);
+    setEditingId(undefined);
+    setDialog(undefined);
 
     const params: Fa.BasePageQuery<Disk.StoreFileQuery> = {
       current,
@@ -90,6 +111,20 @@ export default function index() {
     });
   }
 
+  function handleDownload(i: Disk.StoreFile) {
+    const tab = window.open("about:blank", "_blank");
+    storeFileApi.createAccessResource(i.id).then(res => {
+      if (res.data?.downloadUrl) {
+        const url = new URL(res.data.downloadUrl, window.location.origin);
+        if (tab) tab.location.href = url.toString();
+        else window.location.href = url.toString();
+      } else {
+        tab?.close();
+        FaUtils.showResponse(res, '下载文件');
+      }
+    }).catch(() => tab?.close());
+  }
+
   function handleBatchDownload() {
     if (isNil(selectedRowKeys) || selectedRowKeys.length === 0) return;
 
@@ -99,9 +134,10 @@ export default function index() {
   function handleBatchDelete() {
     if (isNil(selectedRowKeys) || selectedRowKeys.length === 0) return;
 
+    const single = selectedRowKeys.length === 1 && array.find(file => file.id === selectedRowKeys[0]);
     Modal.confirm({
       title: '删除',
-      content: `确认删除勾选中的 ${selectedRowKeys.length} 条数据？`,
+      content: single ? `确认删除“${single.name}”？` : `确认删除勾选中的 ${selectedRowKeys.length} 条数据？`,
       okText: '删除',
       okType: 'danger',
       onOk: async (close) => {
@@ -128,6 +164,18 @@ export default function index() {
     pageSizeOptions: ['10', '20', '50', '100'],
     onChange: refreshDir,
   };
+  const renameProps = {
+    editingId,
+    onRename: setEditingId,
+    onRenamed: () => refreshDir(pagination.current),
+  };
+  const dialogProps = {
+    fileIds: selectedRowKeys,
+    open: true,
+    onCancel: () => setDialog(undefined),
+    fetchFinish: () => refreshDir(pagination.current),
+  };
+
   return (
     <CompactSystemList footer={viewType === 'kanban' && <Pagination {...paginationProps} style={{ marginInlineStart: 'auto' }} />}>
       <div className="fa-disk-file-toolbar">
@@ -172,9 +220,9 @@ export default function index() {
 
         <Space>
           <StoreDirModal title="新建目录" dirId={dirId} fetchFinish={refreshDir}>
-            <Button icon={<PlusOutlined />}>新建目录</Button>
+            <Button ref={createRef} icon={<PlusOutlined />}>新建目录</Button>
           </StoreDirModal>
-          <StoreUploadFile dirId={dirId} onSuccess={refreshDir} />
+          <StoreUploadFile buttonRef={uploadRef} dirId={dirId} onSuccess={refreshDir} />
           <ViewTypeToggle value={viewType} onChange={setViewType} />
         </Space>
       </div>
@@ -201,9 +249,9 @@ export default function index() {
             <Button onClick={handleBatchDownload} loading={loadingDownloadZip} icon={<DownloadOutlined />}>
               打包下载
             </Button>
-            <StoreFileTagsModal fileIds={selectedRowKeys} fetchFinish={refreshDir} />
-            <StoreFileMoveToModal fileIds={selectedRowKeys} fetchFinish={refreshDir} />
-            <StoreFileCopyToModal fileIds={selectedRowKeys} fetchFinish={refreshDir} />
+            <Button onClick={() => setDialog('tags')}>打标签</Button>
+            <Button onClick={() => setDialog('move')}>移动到...</Button>
+            <Button onClick={() => setDialog('copy')}>复制到...</Button>
             <Button onClick={handleBatchDelete} loading={loadingRemoveBatchByIds} danger>
               删除
             </Button>
@@ -212,49 +260,111 @@ export default function index() {
         </div>
       )}
 
-      {/* Dir & File List */}
-      <div className="fa-flex-1 fa-relative" style={{
-        display: viewType === 'list' ? 'flex' : undefined,
-        flexDirection: 'column',
-        minHeight: 0,
-        overflow: viewType === 'kanban' ? 'auto' : 'hidden',
-      }}>
-        {viewType === 'list' && (
-          <FileTable
-            showHeader={selectedRowKeys.length === 0}
-            dirId={dirId}
-            onRefresh={refreshDir}
-            loading={loadingDir}
-            dataSource={array}
-            pagination={paginationProps}
-            rowSelection={{
-              selectedRowKeys: selectedRowKeys,
-              onChange: (ks) => {
-                setSelectedRowKeys(ks);
-              },
-            }}
-            onChange={(_pagination, _filters, nextSorter, { action }) => {
-              if (action !== 'sort' || Array.isArray(nextSorter)) return;
-              setSorter({ field: String(nextSorter.field ?? 'name'), order: nextSorter.order ?? 'ascend' });
-            }}
-            onIntoDir={(v) => setDirId(v)}
-            showPath={trim(search) !== '' || tagIds.length > 0}
-          />
-        )}
-
-        {viewType === 'kanban' && (
-          <FileGrid
-            dirId={dirId}
+      {dialog === 'tags' && <StoreFileTagsModal {...dialogProps}><></></StoreFileTagsModal>}
+      {dialog === 'move' && <StoreFileMoveToModal {...dialogProps}><></></StoreFileMoveToModal>}
+      {dialog === 'copy' && <StoreFileCopyToModal {...dialogProps}><></></StoreFileCopyToModal>}
+      <Splitter
+        style={{ flex: 1, minHeight: 0 }}
+        onResize={([left, right]) => {
+          if (left > 0 && right > 0) setDragWidth(100 * right / (left + right));
+        }}
+        onResizeEnd={([left, right]) => {
+          if (left > 0 && right > 0) setPreviewWidth(100 * right / (left + right));
+          setDragWidth(undefined);
+        }}
+      >
+        <Splitter.Panel size={panel ? undefined : "100%"} min="30%" style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <FileContextMenu
+            key={viewType}
             files={array}
-            selectedRowKeys={selectedRowKeys}
-            total={pagination.total}
-            onSelectedChange={(v) => setSelectedRowKeys(v)}
-            showHeader={selectedRowKeys.length === 0}
-            onRefresh={refreshDir}
-            onIntoDir={(v) => setDirId(v)}
-          />
+            selected={selectedRowKeys}
+            select={setSelectedRowKeys}
+            view={viewType}
+            onOpenFile={file => setDirId(file.id)}
+            onDetail={showDetail}
+            onDownload={handleDownload}
+            onPreview={preview}
+            onRename={setEditingId}
+            actions={{
+              create: () => createRef.current?.click(),
+              upload: () => uploadRef.current?.click(),
+              list: () => setViewType('list'),
+              kanban: () => setViewType('kanban'),
+              refresh: () => refreshDir(pagination.current),
+              zip: handleBatchDownload,
+              tags: () => setDialog('tags'),
+              move: () => setDialog('move'),
+              copy: () => setDialog('copy'),
+              delete: handleBatchDelete,
+            }}
+          >
+            <div ref={listRef} className="fa-flex-1 fa-relative" style={{
+              display: viewType === 'list' ? 'flex' : undefined,
+              flexDirection: 'column',
+              minHeight: 0,
+              overflow: viewType === 'kanban' ? 'auto' : 'hidden',
+            }}>
+              {viewType === 'list' && (
+                <FileTable
+                  previewListWidth={panel ? listSize?.width ?? 0 : undefined}
+                  showHeader={selectedRowKeys.length === 0}
+                  {...renameProps}
+                  preview={preview}
+                  onRefresh={refreshDir}
+                  loading={loadingDir}
+                  dataSource={array}
+                  pagination={paginationProps}
+                  rowSelection={{
+                    selectedRowKeys: selectedRowKeys,
+                    onChange: (ks) => {
+                      setSelectedRowKeys(ks);
+                    },
+                  }}
+                  onChange={(_pagination, _filters, nextSorter, { action }) => {
+                    if (action !== 'sort' || Array.isArray(nextSorter)) return;
+                    setSorter({ field: String(nextSorter.field ?? 'name'), order: nextSorter.order ?? 'ascend' });
+                  }}
+                  onIntoDir={(v) => setDirId(v)}
+                  showPath={trim(search) !== '' || tagIds.length > 0}
+                />
+              )}
+
+              {viewType === 'kanban' && (
+                <FileGrid
+                  {...renameProps}
+                  preview={preview}
+                  files={array}
+                  selectedRowKeys={selectedRowKeys}
+                  total={pagination.total}
+                  onSelectedChange={(v) => setSelectedRowKeys(v)}
+                  showHeader={selectedRowKeys.length === 0}
+                  onIntoDir={(v) => setDirId(v)}
+                />
+              )}
+            </div>
+          </FileContextMenu>
+        </Splitter.Panel>
+        {panel && (
+          <Splitter.Panel size={`${dragWidth ?? previewWidth}%`} min="25%" max="70%" style={{ overflow: 'hidden' }}>
+            <aside className="fa-disk-preview" aria-label={panel.preview ? '文件预览' : '文件详情'}>
+              <header>
+                <strong title={panel.file.name}>{panel.file.name}</strong>
+                {panel.preview && <span ref={setReloadContainer} />}
+                <Button type="text" size="small" aria-label="关闭预览" icon={<CloseOutlined />} onClick={close} />
+              </header>
+              {panel.preview ? (
+                <div className="fa-disk-preview-body">
+                  <FaFileView reloadContainer={reloadContainer} fileId={String(panel.file.id)} loadResource={storeFileApi.getPreviewResource} />
+                </div>
+              ) : (
+                <div className="fa-disk-preview-details fa-p12">
+                  <FileSaveDetail key={panel.file.id} id={panel.file.id} />
+                </div>
+              )}
+            </aside>
+          </Splitter.Panel>
         )}
-      </div>
+      </Splitter>
     </CompactSystemList>
   );
 }
