@@ -1,8 +1,7 @@
 import { UploadOutlined } from '@ant-design/icons';
-import { Fa } from '@fa/ui';
+import { Fa, FaUtils } from '@fa/ui';
 import { UploadFileProps } from '@features/fa-disk-pages/layout/disk/context/DiskContext';
 import { Button } from 'antd';
-import { v4 as uuidv4 } from 'uuid';
 import { useContext, useRef } from 'react';
 import { DiskContext } from '@/layout';
 import { storeFileApi } from '@/services';
@@ -38,7 +37,7 @@ export default function StoreUploadFile({ dirId, onSuccess }: StoreUploadFilePro
   }
 
   async function uploadOneFile(file: File) {
-    const id = uuidv4();
+    const id = FaUtils.uuid();
     let loaded = 0;
     let progress = 0;
     let rate = 0;

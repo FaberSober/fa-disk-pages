@@ -6,7 +6,7 @@ import { AuthDelBtn, BaseTree, Fa, FaHref, useApiLoading, useDelete } from '@fa/
 import StoreTagModal from "@features/fa-disk-pages/pages/admin/disk/store/tags/modal/StoreTagModal";
 import { Button, Space } from 'antd';
 import { useContext, useState } from 'react';
-import { useCounter } from "react-use";
+import { useCounter } from "ahooks";
 import styles from './index.module.scss';
 
 /**

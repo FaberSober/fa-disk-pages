@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { type MouseEvent, useState } from 'react';
 import { Disk } from '@/types';
 import { Checkbox, Dropdown, Empty, Modal } from 'antd';
-import useKeyboardJs from 'react-use/lib/useKeyboardJs';
 import { CheckOutlined, DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { storeFileApi } from '@/services';
 import { Fa, FaUtils } from "@fa/ui";
@@ -25,8 +24,6 @@ export interface FileGridProps {
  * @date 2022/12/29 14:22
  */
 export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelectedChange, showHeader, onRefresh, onIntoDir }: FileGridProps) {
-  const [isPressed1] = useKeyboardJs('win');
-  const [isPressed2] = useKeyboardJs('shift');
 
   const [edit, setEdit] = useState<Disk.StoreFile>();
   const [open, setOpen] = useState<boolean>(false);
@@ -39,8 +36,8 @@ export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelec
     }
   }
 
-  function handleClickItem(item: Disk.StoreFile) {
-    if (isPressed1 || isPressed2) {
+  function handleClickItem(event: MouseEvent, item: Disk.StoreFile) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) {
       if (selectedRowKeys.indexOf(item.id) > -1) {
         onSelectedChange(selectedRowKeys.filter((i) => i !== item.id));
       } else {
@@ -114,7 +111,7 @@ export default function FileGrid({ dirId, files, total, selectedRowKeys, onSelec
                 className={`fa-disk-grid-item${sel ? ' is-selected' : ''}`}
                 aria-pressed={sel}
                 title={i.name}
-                onClick={() => handleClickItem(i)}
+                onClick={(event) => handleClickItem(event, i)}
                 onKeyDown={(event) => { if (i.dir && event.key === 'Enter') { event.preventDefault(); onIntoDir(i.id); } }}
                 onDoubleClick={() => {
                   if (i.dir) onIntoDir(i.id);

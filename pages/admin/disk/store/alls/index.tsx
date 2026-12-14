@@ -7,7 +7,7 @@ import { BaseTableUtils, CompactSystemList, Fa, FaUtils, useApiLoading } from '@
 import { Button, Checkbox, Input, Modal, Pagination, Select, Space, TreeSelect } from 'antd';
 import { isNil, trim } from 'lodash';
 import { useContext, useEffect, useRef, useState } from 'react';
-import { useLocalStorage } from 'react-use';
+import { useLocalStorageState } from 'ahooks';
 import { FileGrid, FileTable, StoreDirPath, StoreUploadFile, ViewTypeToggle } from './cube';
 import './index.scss';
 import { StoreDirModal, StoreFileCopyToModal, StoreFileMoveToModal, StoreFileTagsModal } from './modal';
@@ -21,7 +21,7 @@ export default function index() {
   const { bucket } = useContext(DiskContext);
   const [loaded, setLoaded] = useState<boolean>(false);
 
-  const [viewType, setViewType] = useLocalStorage<string>('disk.store.alls.viewType', 'list'); // 1-列表，2-网格
+  const [viewType, setViewType] = useLocalStorageState<string>('disk.store.alls.viewType', { defaultValue: 'list' }); // 1-列表，2-网格
   const [dirId, setDirId] = useState(Fa.Constant.TREE_SUPER_ROOT_ID); // 当前选中的文件夹ID
   const [array, setArray] = useState<Disk.StoreFile[]>([]); // 当前展示的文件列表
   const [selectedRowKeys, setSelectedRowKeys] = useState<any[]>([]); // 选中的文件ids
