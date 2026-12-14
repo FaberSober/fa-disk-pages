@@ -102,7 +102,7 @@
   }
 
   &.is-uploading {
-    background: var(--fa-bg-color-highlight);
+    background: color-mix(in srgb, var(--primary-color) 9%, var(--fa-bg-color));
   }
 
   .upload-progress {

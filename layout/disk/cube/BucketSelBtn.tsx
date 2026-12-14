@@ -1,5 +1,6 @@
 import { CheckOutlined, SwapOutlined, PlusOutlined, SearchOutlined, SettingOutlined } from '@ant-design/icons';
-import FaIconPro from '@features/fa-admin-pages/components/icons/FaIconPro';
+import FaIconDisplay from '@features/fa-admin-pages/components/icons/FaIconDisplay';
+import { menuIconValue } from '@features/fa-admin-pages/components/icons/RbacMenuIcon';
 import { MenuLayoutContext } from '@features/fa-admin-pages/layout';
 import { FaUiContext, FaUtils, useApiLoading } from '@fa/ui';
 import { Button, Empty, Input, Popover, Spin } from 'antd';
@@ -92,7 +93,7 @@ export default function BucketSelBtn() {
                   }}
                 >
                   <span className="fa-disk-bucket-icon">
-                    <FaIconPro icon={item.icon || DEFAULT_BUCKET_ICON} />
+                    <FaIconDisplay value={menuIconValue(item) ?? { type: 'builtin', value: DEFAULT_BUCKET_ICON }} />
                   </span>
                   <span className="fa-disk-bucket-info">
                     <strong title={item.name}>{item.name}</strong>

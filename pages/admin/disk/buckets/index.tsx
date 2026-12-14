@@ -3,7 +3,8 @@ import { SearchOutlined } from '@ant-design/icons';
 import { Button, Form, Input, Space } from 'antd';
 import { AuthDelBtn, BaseBizTable, BaseDrawer, BaseTableUtils, clearForm, CompactSystemList, type FaberTable, FaUtils, isTableEmptyValue, TableActionButton, TableEmptyValue, TableTextCell, useDelete, useTableQueryParams } from '@fa/ui';
 import { SearchGrid } from '@features/fa-admin-pages/components';
-import FaIconPro from '@features/fa-admin-pages/components/icons/FaIconPro';
+import FaIconDisplay from '@features/fa-admin-pages/components/icons/FaIconDisplay';
+import { menuIconValue } from '@features/fa-admin-pages/components/icons/RbacMenuIcon';
 import { DEFAULT_BUCKET_ICON, formatBucketQuota } from '@features/fa-disk-pages/bucketMetadata';
 import type { Disk } from '@/types';
 import StoreBucketModal from './modal/StoreBucketModal';
@@ -37,7 +38,7 @@ export default function StoreBucketList() {
         ...BaseTableUtils.genEllipsisSorterColumn('库名称', 'name', undefined, sorter),
         render: (_, record) => (
           <div className="fa-flex-row-center" style={{ gap: 8, minWidth: 0 }}>
-            <FaIconPro icon={record.icon || DEFAULT_BUCKET_ICON} aria-hidden="true" style={{ flexShrink: 0 }} />
+            <span aria-hidden="true" style={{ display: 'flex', flexShrink: 0 }}><FaIconDisplay value={menuIconValue(record) ?? { type: 'builtin', value: DEFAULT_BUCKET_ICON }} /></span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <TableTextCell value={record.name} />
             </div>

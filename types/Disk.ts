@@ -1,3 +1,4 @@
+import type { FaIconValue } from '@features/fa-admin-pages/components/icons/FaIconDisplay';
 import { Fa, FaEnums } from '@fa/ui';
 import { Admin } from '@/types';
 
@@ -16,6 +17,7 @@ namespace Disk {
     fileCount: number;
     quotaBytes?: number;
     icon?: string | null;
+    iconConfig?: FaIconValue | null;
   }
 
   /** STORE-库-人员关联 */
