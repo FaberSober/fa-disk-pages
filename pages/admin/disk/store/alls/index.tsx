@@ -39,6 +39,9 @@ export default function index() {
   const { panel, preview, showDetail, close } = useDiskPreview(array);
   const listRef = useRef<HTMLDivElement>(null);
   const listSize = useSize(listRef);
+  const showHeader = selectedRowKeys.length === 0;
+  const showTableHeader = viewType === 'list' && showHeader;
+  const tableHeaderSize = useSize(() => showTableHeader ? listRef.current?.querySelector('thead') : null);
   const [dragWidth, setDragWidth] = useState<number>();
   const [previewWidth = 48, setPreviewWidth] = useLocalStorageState<number>('disk.store.alls.previewWidthPercent', { defaultValue: 48 });
   const [editingId, setEditingId] = useState<number>();
@@ -307,7 +310,7 @@ export default function index() {
               {viewType === 'list' && (
                 <FileTable
                   previewListWidth={panel ? listSize?.width ?? 0 : undefined}
-                  showHeader={selectedRowKeys.length === 0}
+                  showHeader={showHeader}
                   {...renameProps}
                   preview={preview}
                   onRefresh={refreshDir}
@@ -337,7 +340,7 @@ export default function index() {
                   selectedRowKeys={selectedRowKeys}
                   total={pagination.total}
                   onSelectedChange={(v) => setSelectedRowKeys(v)}
-                  showHeader={selectedRowKeys.length === 0}
+                  showHeader={showHeader}
                   onIntoDir={(v) => setDirId(v)}
                 />
               )}
@@ -347,7 +350,7 @@ export default function index() {
         {panel && (
           <Splitter.Panel size={`${dragWidth ?? previewWidth}%`} min="25%" max="70%" style={{ overflow: 'hidden' }}>
             <aside className="fa-disk-preview" aria-label={panel.preview ? '文件预览' : '文件详情'}>
-              <header>
+              <header style={{ height: showTableHeader ? tableHeaderSize?.height || undefined : undefined }}>
                 <strong title={panel.file.name}>{panel.file.name}</strong>
                 {panel.preview && <span ref={setReloadContainer} />}
                 <Button type="text" size="small" aria-label="关闭预览" icon={<CloseOutlined />} onClick={close} />
