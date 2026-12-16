@@ -7,12 +7,12 @@ class Api extends BaseTreeApi<Disk.StoreFile, number> {
   /** 根据已授权的网盘文件记录创建短时访问资源 */
   createAccessResource = (storeFileId: number): Promise<Fa.Ret<FilePreviewResource>> => this.post(`accessResource/${storeFileId}`, {});
 
-  getPreviewResource = async (id: string, signal: AbortSignal): Promise<FilePreviewResource> => {
+  getPreviewResource = async (id: string, signal: AbortSignal, mode: 'local' | 'standalone' | 'embedded' = 'embedded'): Promise<FilePreviewResource> => {
     const context = () => JSON.stringify([getToken(), getTnCorpId(), getTnTenantId()]);
     const initial = context();
     const { data } = await this.post<FilePreviewResource>(`previewResource/${id}`, {}, {
       signal,
-      headers: { hideErrorMsg: '1' },
+      headers: { hideErrorMsg: '1', 'X-Preview-Mode': mode },
     });
     if (signal.aborted || context() !== initial) throw new Error('登录或租户已切换，请重新打开文件');
     return data;
