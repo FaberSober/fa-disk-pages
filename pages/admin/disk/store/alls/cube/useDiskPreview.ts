@@ -1,10 +1,10 @@
-import { supportsPreview } from '@features/fa-admin-pages/components/file/previewKind';
+import { isEmbeddedDocument, previewKind } from '@features/fa-admin-pages/components/file/previewKind';
 import type { Disk } from '@features/fa-disk-pages/types';
 import { useEffect, useState } from 'react';
 
 export function isPreviewDocument(file: Pick<Disk.StoreFile, 'name' | 'type' | 'dir'>) {
   const ext = file.type && !file.type.includes('/') ? file.type : file.name.split('.').pop() || '';
-  return !file.dir && supportsPreview(ext);
+  return !file.dir && (previewKind(ext) !== 'document' || isEmbeddedDocument(ext));
 }
 
 export function useDiskPreview(files: Disk.StoreFile[]) {
