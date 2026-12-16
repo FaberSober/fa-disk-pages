@@ -2,8 +2,8 @@ import { supportsPreview } from '@features/fa-admin-pages/components/file/previe
 import type { Disk } from '@features/fa-disk-pages/types';
 import { useEffect, useState } from 'react';
 
-export function isPreviewDocument(file: Disk.StoreFile) {
-  const ext = file.type || file.name.split('.').pop() || '';
+export function isPreviewDocument(file: Pick<Disk.StoreFile, 'name' | 'type' | 'dir'>) {
+  const ext = file.type && !file.type.includes('/') ? file.type : file.name.split('.').pop() || '';
   return !file.dir && supportsPreview(ext);
 }
 
