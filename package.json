@@ -3,6 +3,14 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "faAdmin": {
+    "order": 30,
+    "exports": {
+      "components": "./components",
+      "layout": "./layout"
+    },
+    "previewEntry": "./services/disk/store/storeFile.ts"
+  },
   "peerDependencies": {
     "@ant-design/icons": "^6.3.4",
     "@fa/ui": "workspace:*",
